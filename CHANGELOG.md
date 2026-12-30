@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
 ### Added
 
 - Hints that explain: with no empty cell selected, the bulb marks the next cell that can be solved, a second tap says why.
@@ -14,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Highlighted notes were hard to see on coloured cells in dark mode.
+- Highlighted notes were hard to see in the selected cell, and on coloured cells in dark mode.
 - Easy 9×9 puzzles no longer form swastika-like patterns. Their givens are now mirrored instead of rotated, and every
   new puzzle is checked for such patterns. Puzzles already prepared by 0.1.0 are checked as well.
 
@@ -34,5 +36,6 @@ First release.
 - Conflicts are also marked after undo and redo
 - With *Input errors* off, a full but wrong board stays unmarked; the line below the board says so instead
 
-[Unreleased]: https://github.com/freiversum/neunerlei/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/freiversum/neunerlei/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/freiversum/neunerlei/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/freiversum/neunerlei/releases/tag/v0.1.0

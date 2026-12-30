@@ -1,0 +1,5 @@
+- Hinweise zeigen das nächste Feld und erklären Schritt für Schritt, warum
+- Die Zahlentasten zeigen, wie oft jede Zahl noch fehlt
+- Alle Notizen auf einmal eintragen, über das Menü
+- Rückgängig funktioniert auch nach einem Neustart
+- Keine hakenkreuzähnlichen Muster mehr in leichten Rätseln

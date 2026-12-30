@@ -1,0 +1,5 @@
+- Hints show the next cell and explain why, step by step
+- Number keys show how often each number is still missing
+- Fill in all notes from the menu
+- Undo still works after restarting the app
+- No more swastika-like patterns in easy puzzles

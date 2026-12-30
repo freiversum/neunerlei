@@ -17,6 +17,7 @@
 - [x] Menu entry that fills in all notes, one undo step
 - [x] Keep undo history when a game is resumed
 - [x] Test the new features on the Pixel 10
-- [ ] New screenshots, release
+- [x] New screenshots, signed build, release notes
+- [ ] Publish 0.2.0
 
 Later: calendar for the sudoku of the day, "Is everything right?", zoom for 16×16

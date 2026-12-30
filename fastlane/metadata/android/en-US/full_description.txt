@@ -3,7 +3,8 @@ Neunerlei is a sudoku that stays out of your way: no ads, no permissions, no net
 It plays like Privacy Friendly Sudoku, with an interface drawn from scratch in Material 3 Expressive.
 
 - Two ways to enter numbers: cell first, or lock a number and tap every cell it belongs in
-- Pencil notes, undo and redo, hints, conflict marks
+- Hints that show the next cell and explain why
+- Pencil notes, undo and redo, conflict marks
 - 6×6, 9×9, 12×12 and 16×16, each in four levels, generated on your phone
 - Sudoku of the day
 - Enter your own sudoku, or import and share puzzles as a link

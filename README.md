@@ -18,10 +18,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/game.webp" alt="A 9×9 game with a selected cell and pencil notes" width="24%">
-  <img src="docs/screenshots/digit-first.webp" alt="Number first: the 5 is locked and fills every cell you tap" width="24%">
-  <img src="docs/screenshots/home.webp" alt="Start screen with a saved game, the sudoku of the day and size and difficulty" width="24%">
-  <img src="docs/screenshots/win.webp" alt="The screen after solving a puzzle, with the time" width="24%">
+  <img src="docs/screenshots/game.webp" alt="A 9×9 game with a selected cell and pencil notes" width="19%">
+  <img src="docs/screenshots/hint.webp" alt="A hint in two steps: the 6 must go in one of the coloured cells" width="19%">
+  <img src="docs/screenshots/digit-first.webp" alt="Number first: the 5 is locked and fills every cell you tap" width="19%">
+  <img src="docs/screenshots/home.webp" alt="Start screen with a saved game, the sudoku of the day and size and difficulty" width="19%">
+  <img src="docs/screenshots/win.webp" alt="The screen after solving a puzzle, with the time" width="19%">
 </p>
 
 ## What it does

@@ -3,7 +3,8 @@ Neunerlei ist ein Sudoku, das sich zurückhält: keine Werbung, keine Berechtigu
 Es spielt sich wie Privacy Friendly Sudoku, die Oberfläche ist komplett neu in Material 3 Expressive.
 
 - Zwei Wege zum Eintragen: erst das Feld, oder eine Zahl festhalten und alle passenden Felder antippen
-- Notizen, Rückgängig und Wiederherstellen, Hinweise, markierte Konflikte
+- Hinweise, die das nächste Feld zeigen und erklären, warum
+- Notizen, Rückgängig und Wiederherstellen, markierte Konflikte
 - 6×6, 9×9, 12×12 und 16×16 in je vier Stufen, auf dem Handy erzeugt
 - Sudoku des Tages
 - Eigene Sudokus eingeben oder Rätsel per Link importieren und teilen

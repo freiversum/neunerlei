@@ -150,8 +150,8 @@ private fun Cell(i: Int, cell: CellUi, conflict: Boolean, type: GameType, symbol
             } else if (cell.notes != 0) {
                 val cols = if (type.size > 9) 4 else 3; val rows = (type.size + cols - 1) / cols
                 val m = size.minDimension * .06f; val w = (size.width - 2 * m) / cols; val h = (size.height - 2 * m) / rows
-                // Dunkel sind tertiary und tertiaryContainer fast gleich: dort umgekehrt zeichnen
-                val onColour = state == CellState.Value
+                // Auf farbigen Feldern hebt sich tertiary kaum ab: dort umgekehrt zeichnen
+                val onColour = state == CellState.Value || state == CellState.Selected
                 for (v in 1..type.size) if (cell.notes shr (v - 1) and 1 == 1) {
                     val p = Offset(m + ((v - 1) % cols + .5f) * w, m + ((v - 1) / cols + .5f) * h); val hi = cell.highlight shr (v - 1) and 1 == 1; val text = symbols[v]
                     if (hi) { val k = minOf(w, h) * 1.04f; drawRoundRect(if (onColour) ink else s.tertiary, p - Offset(k / 2, k / 2), Size(k, k), CornerRadius(k * .3f)) }

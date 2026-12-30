@@ -1,8 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Christoph Langner
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Store and README screenshots of the debug app on an emulator. REPLACES the app's data.
-Usage: ANDROID_SERIAL=emulator-… python3 tools/screenshots.py"""
-import html
+Usage: ANDROID_SERIAL=emulator-… python3 tools/screenshots.py en-US|de-DE
+One language per emulator start: switching it while running can crash the emulator."""
+import html, sys
+LANG = sys.argv.pop(1)
 from pathlib import Path
 from geraet import *
 R = Path(__file__).resolve().parent.parent
@@ -40,21 +42,28 @@ q = next(x for x in pool if x["size"] == 12)
 game2 = dict(id=2, size=12, difficulty=q["difficulty"], level=q["level"], solution=q["solution"], values=q["level"], notes=[0] * 144, time=95)
 last = next(i for i in free if i > 60)
 game3 = dict(game1, id=3, values=[0 if i == last else v for i, v in enumerate(sol)], notes=[0] * 81, time=683)
+# Festes Rätsel, bei dem der nächste Hinweis zwei Schritte braucht
+z = lambda s: [int(c) for c in s]
+hlev, hsol, hval = z("200000700000046020000027090004009002002008003769000008830500000000300000506000000"), z("248935716973146825615827394384659172152478963769213458831592647427361589596784231"), z("200000700900046020600027090384009002152008903769000008830500000400300000506000030")
+def seen(i): return {hval[j] for j in peers(i)}
+game4 = dict(id=4, size=9, difficulty="Hard", level=hlev, solution=hsol, values=hval, time=431, lastPlayed=1,
+    notes=[0 if hval[i] else sum(1 << v - 1 for v in range(1, 10) if v not in seen(i)) for i in range(81)], hints=1)
 def st(g, b, h, n): return dict(games=g, best=b, totalTime=g * (b + 140), hints=h, gamesNoHints=n, timeNoHints=n * (b + 95))
 stats = {"9/Easy": st(14, 251, 2, 12), "9/Moderate": st(23, 702, 9, 17), "9/Hard": st(8, 1124, 6, 5), "9/Challenge": st(3, 1987, 4, 1)}
 def state(games, theme): return dict(settings=dict(theme=theme), games=games, stats=stats, pool=pool)
 
-for lang, loc, folder in (("en-US", "en", "values"), ("de-DE", "de", "values-de")):
+for lang, loc, folder in [x for x in (("en-US", "en", "values"), ("de-DE", "de", "values-de")) if x[0] == LANG]:
     T = {k: html.unescape(v).replace("\\'", "'") for k, v in re.findall(r'<string name="(\w+)"[^>]*>(.*?)</string>', (R / f"app/src/main/res/{folder}/strings.xml").read_text())}
     sh(f"cmd locale set-app-locales {PKG} --locales {loc}")
     cell = lambda i, u: next(v for k, v in u.items() if k.startswith(T["row_col"].replace("%1$d", str(i // 9 + 1)).replace("%2$d", str(i % 9 + 1)) + ","))
-    key = lambda v, u: next(p for t, p in u.items() if t in (str(v), f"{v}, {T['complete']}"))
-    put(state([game1, game2], "Light")); start(); grab("3", lang)
+    key = lambda v, u: next(p for t, p in u.items() if t == str(v) or t.startswith(f"{v}, "))
+    put(state([game1, game2], "Light")); start(); grab("4", lang)
     u = ui(); tap(u[T["resume"]]); time.sleep(1.2); u = ui()
     sel = next(i for i in free if not val[i] and notes[i] and 26 < i < 54); hi = next(v for v in range(1, 10) if notes[sel] >> v - 1 & 1)
     tap(cell(next(i for i in range(81) if val[i] == hi), u), cell(sel, u)); time.sleep(.8); grab("1", lang)
-    put(state([game1, game2], "Dark")); start(); u = ui(); tap(u[T["resume"]]); time.sleep(1.2); u = ui(); tap(key(5, u)); time.sleep(1); grab("2", lang)
-    put(state([game3], "Light")); start(); u = ui(); tap(u[T["stats"]]); time.sleep(1); grab("5", lang)
-    tap(u[T["play"]]); time.sleep(.6); tap(ui()[T["resume"]]); time.sleep(1.2); u = ui(); tap(cell(last, u), key(sol[last], u)); time.sleep(2.5); grab("4", lang)
+    put(state([game1, game2], "Dark")); start(); u = ui(); tap(u[T["resume"]]); time.sleep(1.2); u = ui(); tap(key(5, u)); time.sleep(1); grab("3", lang)
+    put(state([game4], "Light")); start(); u = ui(); tap(u[T["resume"]]); time.sleep(1.2); tap(ui()[T["hint"]]); time.sleep(1); grab("2", lang)
+    put(state([game3], "Light")); start(); u = ui(); tap(u[T["stats"]]); time.sleep(1); grab("6", lang)
+    tap(u[T["play"]]); time.sleep(.6); tap(ui()[T["resume"]]); time.sleep(1.2); u = ui(); tap(cell(last, u), key(sol[last], u)); time.sleep(2.5); grab("5", lang)
     print(lang, "fertig")
 sh("am broadcast -a com.android.systemui.demo -e command exit")
