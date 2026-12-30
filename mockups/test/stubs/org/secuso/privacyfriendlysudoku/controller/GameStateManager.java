@@ -1,0 +1,1 @@
+package org.secuso.privacyfriendlysudoku.controller; public class GameStateManager { public GameStateManager(Object a,Object b){} public void saveGameState(Object o){} public void deleteGameStateFile(Object o){} }

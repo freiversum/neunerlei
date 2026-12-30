@@ -1,0 +1,19 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+First release, planned as 0.1.0.
+
+### Added
+- Sudoku with the input logic of Privacy Friendly Sudoku: cell first, number first, notes, undo, hints, conflict marks
+- 6×6, 9×9, 12×12 and 16×16 in four levels, with a small stock of ready puzzles
+- Sudoku of the day, your own sudoku, import and sharing by link
+- Saved games, statistics, six sets of symbols
+- Light and dark design in the colours of your wallpaper, landscape and tablet layout, large text, labels for TalkBack
+- English and German
+
+### Different from Privacy Friendly Sudoku
+- Conflicts are also marked after undo and redo
+- With *Input errors* off, a full but wrong board stays unmarked; the line below the board says so instead

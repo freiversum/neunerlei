@@ -1,0 +1,16 @@
+Neunerlei ist ein Sudoku, das sich zurückhält: keine Werbung, keine Berechtigungen, kein Netzzugriff.
+
+Es spielt sich wie Privacy Friendly Sudoku, die Oberfläche ist komplett neu in Material 3 Expressive.
+
+- Zwei Wege zum Eintragen: erst das Feld, oder eine Zahl festhalten und alle passenden Felder antippen
+- Notizen, Rückgängig und Wiederherstellen, Hinweise, markierte Konflikte
+- 6×6, 9×9, 12×12 und 16×16 in je vier Stufen, auf dem Handy erzeugt
+- Sudoku des Tages
+- Eigene Sudokus eingeben oder Rätsel per Link importieren und teilen
+- Mehrere Spielstände, Statistik für jede Größe und Stufe
+- Farben passend zum Hintergrundbild, hell und dunkel, sechs Symbolsätze
+- Für Handys und Tablets, Deutsch und Englisch
+
+Die Spiellogik beruht auf Privacy Friendly Sudoku der Forschungsgruppe SECUSO, die Rätsel erzeugt QQWing. Neunerlei ist ein eigenständiges Projekt und steht nicht mit SECUSO in Verbindung.
+
+Freie Software unter der GNU GPL 3.0 oder neuer. Benötigt Android 14 oder neuer.

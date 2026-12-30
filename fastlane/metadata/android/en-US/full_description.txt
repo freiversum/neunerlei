@@ -1,0 +1,16 @@
+Neunerlei is a sudoku that stays out of your way: no ads, no permissions, no network access.
+
+It plays like Privacy Friendly Sudoku, with an interface drawn from scratch in Material 3 Expressive.
+
+- Two ways to enter numbers: cell first, or lock a number and tap every cell it belongs in
+- Pencil notes, undo and redo, hints, conflict marks
+- 6×6, 9×9, 12×12 and 16×16, each in four levels, generated on your phone
+- Sudoku of the day
+- Enter your own sudoku, or import and share puzzles as a link
+- Several saved games, statistics for every size and level
+- Colours from your wallpaper, light and dark, six sets of symbols
+- Phones and tablets, English and German
+
+The game logic is based on Privacy Friendly Sudoku by the SECUSO research group, the puzzles come from QQWing. Neunerlei is an independent project and not affiliated with SECUSO.
+
+Free software under the GNU GPL 3.0 or later. Requires Android 14 or newer.

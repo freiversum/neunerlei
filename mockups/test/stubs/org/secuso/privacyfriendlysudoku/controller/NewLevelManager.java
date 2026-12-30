@@ -1,0 +1,1 @@
+package org.secuso.privacyfriendlysudoku.controller; import org.secuso.privacyfriendlysudoku.game.*; public class NewLevelManager { public static NewLevelManager getInstance(Object a,Object b){return null;} public int[] loadLevel(GameType t,GameDifficulty d){return null;} public int[] loadDailySudoku(){return null;} public void checkAndRestock(){} }
