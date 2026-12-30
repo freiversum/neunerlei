@@ -39,7 +39,6 @@
     <string name="use">Verwenden</string>
     <string name="hint_t">Hinweis verwenden?</string>
     <string name="hint_q">Mit Hinweisen kann in diesem Spiel keine Bestzeit mehr erreicht werden.</string>
-    <string name="hint_usage">Wähle zuerst ein freies Feld und tippe dann auf den Hinweis. Das Feld wird aufgelöst.</string>
     <string name="reset_t">Sudoku zurücksetzen?</string>
     <string name="reset_q">Alle eigenen Zahlen und Notizen werden entfernt.</string>
     <string name="m_idle">Feld oder Zahl antippen</string>
@@ -82,7 +81,7 @@
     <string name="s_more">Mehr</string>
     <string name="help">Hilfe</string>
     <string name="about">Über</string>
-    <string name="help_text"><b>Feld zuerst:</b> Feld antippen, dann die Zahl.\n\n<b>Zahl zuerst:</b> Ist kein Feld gewählt, tippe eine Zahl an. Sie bleibt gewählt und füllt jedes angetippte Feld. Nochmal antippen beendet das.\n\n<b>Notizen:</b> Der Stift wechselt zwischen Zahlen und Notizen, auf beiden Wegen.\n\n<b>Abwählen:</b> Das gewählte Feld erneut antippen.\n\n<b>Gefärbte Taste:</b> Diese Zahl kommt oft genug auf dem Brett vor.</string>
+    <string name="help_text"><b>Feld zuerst:</b> Feld antippen, dann die Zahl.\n\n<b>Zahl zuerst:</b> Ist kein Feld gewählt, tippe eine Zahl an. Sie bleibt gewählt und füllt jedes angetippte Feld. Nochmal antippen beendet das.\n\n<b>Notizen:</b> Der Stift wechselt zwischen Zahlen und Notizen, auf beiden Wegen.\n\n<b>Abwählen:</b> Das gewählte Feld erneut antippen.\n\n<b>Gefärbte Taste:</b> Diese Zahl kommt oft genug auf dem Brett vor.\n\n<b>Hinweis:</b> Ohne gewähltes freies Feld zeigt die Glühbirne, wo es weitergeht, beim zweiten Tippen auch warum. Mit gewähltem Feld löst sie es auf.</string>
     <string name="about_text">Version %1$s\n\nDas Spiel verhält sich wie Privacy Friendly Sudoku der Forschungsgruppe SECUSO. Die Rätsel erzeugt QQWing.\n\nKeine Berechtigungen, kein Netzzugriff. Lizenz: GPL-3.0 oder neuer\n\nSchrift: Roboto Flex, SIL Open Font License 1.1</string>
     <string name="import_t">Sudoku importieren</string>
     <string name="import_q">Füge einen Sudoku-Link ein. Alles bisher Eingetragene wird ersetzt.</string>
@@ -98,4 +97,29 @@
     <plurals name="n_left"><item quantity="one">noch %d Feld</item><item quantity="other">noch %d Felder</item></plurals>
     <string name="conflict">Konflikt</string>
     <string name="full_wrong">Noch nicht richtig gelöst</string>
+    <string name="fill_notes">Alle Notizen eintragen</string>
+    <plurals name="notes_filled"><item quantity="one">Notizen in %d Feld eingetragen</item><item quantity="other">Notizen in %d Feldern eingetragen</item></plurals>
+    <string name="notes_none">Alle leeren Felder haben schon Notizen</string>
+    <string name="s_remaining">Restzahl anzeigen</string>
+    <string name="s_remaining_d">Zeigt, wie oft eine Zahl noch fehlt</string>
+    <string name="remaining">noch %1$d</string>
+    <string name="tip_wrong">Eine Zahl auf dem Brett stimmt nicht. Korrigiere sie zuerst.</string>
+    <string name="tip_none">Einfache Schritte reichen hier nicht. Wähle ein Feld, dann löst der Hinweis es auf.</string>
+    <string name="tip_where">Dieses Feld ist lösbar. Was steht ringsum schon?</string>
+    <string name="tip_where_block">Dieses Feld ist lösbar. Sieh dir diesen Block an.</string>
+    <string name="tip_where_row">Dieses Feld ist lösbar. Sieh dir diese Zeile an.</string>
+    <string name="tip_where_column">Dieses Feld ist lösbar. Sieh dir diese Spalte an.</string>
+    <string name="tip_last_block">Letztes freies Feld in diesem Block: Es fehlt nur die %1$s.</string>
+    <string name="tip_last_row">Letztes freies Feld in dieser Zeile: Es fehlt nur die %1$s.</string>
+    <string name="tip_last_column">Letztes freies Feld in dieser Spalte: Es fehlt nur die %1$s.</string>
+    <string name="tip_place_block">In diesem Block passt die %1$s nur hier.</string>
+    <string name="tip_place_row">In dieser Zeile passt die %1$s nur hier.</string>
+    <string name="tip_place_column">In dieser Spalte passt die %1$s nur hier.</string>
+    <string name="tip_digit">Hier passt nur noch die %1$s. Alles andere steht schon in Zeile, Spalte oder Block.</string>
+    <string name="tip_locked">Die %1$s muss in eins der farbigen Felder. Schraffiert fällt sie weg.</string>
+    <string name="tip_pair">%1$s und %2$s belegen die farbigen Felder. Schraffiert fallen sie weg.</string>
+    <string name="tip_hidden_pair">%1$s und %2$s passen nur in die farbigen Felder. Dort fällt alles andere weg.</string>
+    <string name="mark_target">lösbar</string>
+    <string name="mark_evidence">farbig</string>
+    <string name="mark_gone">schraffiert</string>
 </resources>

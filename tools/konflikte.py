@@ -6,7 +6,7 @@ from geraet import *
 launch(); u=ui(); tap(u["6×6"],u["Leicht"],u["Los geht’s"]); time.sleep(3); u=ui(); g=game(); n=6; lev=g["level"]; sol=g["solution"]
 free=[i for i in range(36) if not lev[i]]
 cell={i:next(v for k,v in u.items() if k.startswith(f"Zeile {i//n+1}, Spalte {i%n+1}, ")) for i in range(36)}
-key={v:next(p for t,p in u.items() if t in (str(v),f"{v}, vollständig")) for v in range(1,7)}
+key=keys(u,6)
 konf=lambda: sum(k.endswith("Konflikt") for k in ui())
 a=next(i for i in free if any(lev[i//n*n+c] for c in range(n))); w=next(lev[a//n*n+c] for c in range(n) if lev[a//n*n+c])
 tap(cell[a],key[w]); k=konf(); check("Konflikt beim Eintragen", k>=2)

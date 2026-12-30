@@ -15,6 +15,7 @@ import java.io.File
 data class Settings(
     val autoNotes: Boolean = true, val noTimer: Boolean = false, val timerReset: Boolean = true, val keepScreenOn: Boolean = true,
     val connected: Boolean = true, val sameValues: Boolean = true, val sameNotes: Boolean = true, val inputError: Boolean = true,
+    val remaining: Boolean = true,
     val theme: ThemeMode = ThemeMode.System, val symbols: SymbolSet = SymbolSet.Digits,
 )
 
@@ -23,6 +24,7 @@ data class SavedGame(
     val id: Long, val size: Int, val difficulty: String, val level: List<Int>, val solution: List<Int>,
     val values: List<Int>, val notes: List<Int>, val time: Int = 0, val hints: Int = 0,
     val custom: Boolean = false, val daily: String? = null, val lastPlayed: Long = 0,
+    val history: List<String> = emptyList(), val step: Int = 0,
 )
 
 @Serializable data class Stat(val games: Int = 0, val best: Int? = null, val totalTime: Int = 0, val hints: Int = 0, val gamesNoHints: Int = 0, val timeNoHints: Int = 0)

@@ -32,6 +32,8 @@ object Puzzles {
                 val solution = q.solution.copyOf()
                 if (mirrored) fillUp(level, solution, symmetry)
                 when {
+                    // Mehr Vorgaben ändern den Lösungsweg und damit manchmal die Einstufung
+                    mirrored && rate(type, level) != difficulty -> null
                     q.difficulty == difficulty -> Puzzle(type, difficulty, level, solution)
                     // Große Bretter landen fast immer bei „Profi“: Vorgaben ergänzen, bis die Einstufung passt
                     large && difficulty != GameDifficulty.Challenge -> relax(type, difficulty, level, solution)

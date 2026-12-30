@@ -9,12 +9,14 @@
 - [ ] Play a whole game with TalkBack switched on
 - [ ] F-Droid: wait for the outcome of the discussion on AI-assisted apps (fdroid/admin issue 641), then decide
 
-## 0.2.0 (planned, mockup in `mockups/index-0.2.html`)
+## 0.2.0 (built, not released yet; mockup in `mockups/index-0.2.html`)
 
 - [x] Easy 9×9: mirrored givens and a check for swastika-like patterns
-- [ ] Hint without a selected cell shows the next solvable cell, then the reason (logic prototype: `mockups/tipp.js`)
-- [ ] Remaining count on the number keys, can be turned off
-- [ ] Menu entry that fills in all notes, one undo step
-- [ ] Keep undo history when a game is resumed
+- [x] Hint without a selected cell shows the next solvable cell, then the reason (logic prototype: `mockups/tipp.js`)
+- [x] Remaining count on the number keys, can be turned off
+- [x] Menu entry that fills in all notes, one undo step
+- [x] Keep undo history when a game is resumed
+- [ ] Try the new features on the Pixel 10
+- [ ] New screenshots, release
 
 Later: calendar for the sudoku of the day, "Is everything right?", zoom for 16×16

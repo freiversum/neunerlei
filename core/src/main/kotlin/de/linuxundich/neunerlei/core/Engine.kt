@@ -24,7 +24,9 @@ class Engine(val type: GameType, level: IntArray, val solution: IntArray, rules:
     private val values = level.copyOf()
     private val notes = IntArray(level.size) // Bitmaske, Bit 0 = Zahl 1
 
-    private class Snapshot(val values: IntArray, val notes: IntArray)
+    private class Snapshot(val values: IntArray, val notes: IntArray, val changes: String = "") {
+        fun changesFrom(v: IntArray, n: IntArray) = values.indices.filter { values[it] != v[it] || notes[it] != n[it] }.joinToString(" ") { "$it:${values[it]}:${notes[it]}" }
+    }
     private val history = mutableListOf(snapshot())
     private var active = 0
     private val conflicts = mutableListOf<Pair<Int, Int>>()
@@ -132,7 +134,48 @@ class Engine(val type: GameType, level: IntArray, val solution: IntArray, rules:
         } else addState()
     }
 
-    /** Setzt einen gespeicherten Stand; Rückgängig beginnt wie im Original von vorn. */
+    /** Trägt in leere Felder ohne eigene Notizen alle Zahlen ein, die nach den Regeln möglich sind. Ein Schritt für Rückgängig. */
+    fun fillNotes(): Int {
+        var filled = 0
+        for (i in values.indices) if (values[i] == 0 && notes[i] == 0) {
+            notes[i] = peers[i].fold((1 shl size) - 1) { m, j -> if (values[j] > 0) m and (1 shl (values[j] - 1)).inv() else m }
+            if (notes[i] != 0) filled++
+        }
+        addState()
+        return filled
+    }
+
+    /** Eine Zahl auf dem Brett widerspricht der Lösung. */
+    val hasMistake get() = values.indices.any { values[it] != 0 && values[it] != solution[it] }
+
+    /** Zählt einen erklärten Hinweis; das Brett bleibt unverändert. */
+    fun countHint() { usedHints++ }
+
+    /**
+     * Verlauf zum Speichern: je Schritt die geänderten Felder als „Feld:Zahl:Notizen“, der erste gegenüber dem leeren Brett.
+     * Dazu die Stelle, an der das Spiel gerade steht.
+     */
+    fun exportHistory(limit: Int = 500): Pair<List<String>, Int> {
+        val from = (active - limit).coerceAtLeast(0)
+        val steps = history.subList(from, minOf(history.size, from + 2 * limit))
+        return steps.mapIndexed { k, s -> if (k == 0) s.changesFrom(IntArray(values.size), IntArray(values.size)) else s.changes } to active - from
+    }
+
+    /** Übernimmt einen gespeicherten Verlauf, wenn er zum aktuellen Stand passt; sonst bleibt der Verlauf leer. */
+    fun importHistory(steps: List<String>, position: Int) {
+        val v = IntArray(values.size); val n = IntArray(values.size)
+        val list = runCatching {
+            steps.map { step ->
+                if (step.isNotEmpty()) for (c in step.split(' ')) { val (i, x, m) = c.split(':').map(String::toInt); v[i] = x; n[i] = m }
+                Snapshot(v.copyOf(), n.copyOf(), step)
+            }
+        }.getOrNull() ?: return
+        val now = list.getOrNull(position) ?: return
+        if (!now.values.contentEquals(values) || !now.notes.contentEquals(notes)) return
+        history.clear(); history += list; active = position
+    }
+
+    /** Setzt einen gespeicherten Stand; Rückgängig beginnt wie im Original von vorn, bis [importHistory] den Verlauf bringt. */
     fun restore(savedValues: IntArray, savedNotes: IntArray, time: Int, hints: Int) {
         for (i in values.indices) if (savedValues[i] != 0) setValue(i, savedValues[i])
         for (i in values.indices) if (!fixed[i] && values[i] == 0) notes[i] = savedNotes[i]
@@ -200,7 +243,7 @@ class Engine(val type: GameType, level: IntArray, val solution: IntArray, rules:
         val a = history[active]
         if (values.contentEquals(a.values) && notes.contentEquals(a.notes)) return
         while (history.size > active + 1) history.removeAt(history.size - 1)
-        history += snapshot()
+        history += snapshot().let { Snapshot(it.values, it.notes, it.changesFrom(a.values, a.notes)) }
         active++
     }
 

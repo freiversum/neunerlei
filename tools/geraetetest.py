@@ -10,9 +10,10 @@ g = game(); n = g["size"]; sol = g["solution"]; free = [i for i in range(n * n) 
 def pos(i):
     k = f"Zeile {i//n+1}, Spalte {i%n+1}, "; return next(v for t, v in u.items() if t.startswith(k))
 cell = {i: pos(i) for i in range(n * n)}
-key = {v: next(p for t, p in u.items() if t in (str(v), f"{v}, vollständig")) for v in range(1, n + 1)}
+key = keys(u, n)
 undo, redo, hint, delete, notes = (u[k] for k in ("Rückgängig", "Wiederherstellen", "Hinweis", "Löschen", "Notizen"))
-fixed = next(i for i in range(n * n) if g["level"][i]); a, b, c, d = free[:4]
+fixed = next(i for i in range(n * n) if g["level"][i]); a, b, c = free[:3]
+d = next(i for i in free[3:] if any(g["level"][i // n * n:i // n * n + n]))  # Zeile mit Vorgabe, für den Konflikt
 shot("g0")
 tap(cell[a], key[sol[a]]); check("Feld zuerst: Zahl eingetragen", game()["values"][a] == sol[a]); shot("g1")
 tap(cell[a], key[sol[b]], cell[b]); check("Zahl zuerst: Feld direkt gefüllt", game()["values"][b] == sol[b])

@@ -18,12 +18,23 @@ import java.time.LocalDate
 
 enum class Screen { Home, Stats, Settings, Game, Create }
 
-data class CellUi(val value: Int, val notes: Int, val fixed: Boolean, val state: CellState, val highlight: Int)
+/** Rolle eines Felds im gezeigten Hinweis. */
+enum class Mark { None, Unit, Evidence, Gone }
+
+/** [highlight]: Bitmaske der hervorgehobenen Notizen. */
+data class CellUi(val value: Int, val notes: Int, val fixed: Boolean, val state: CellState, val highlight: Int, val mark: Mark = Mark.None, val target: Boolean = false)
+
+/** Gezeigter Hinweis: erst nur das Feld ([whereOnly]), dann die Begründung. [number] von [count] Schritten. */
+data class TipUi(val step: Step, val whereOnly: Boolean, val number: Int, val count: Int)
 data class BoardUi(
     val type: GameType, val cells: List<CellUi>, val errors: List<Pair<Int, Int>>, val selectedCell: Int, val validCell: Boolean,
     val selectedValue: Int, val noteMode: Boolean, val canUndo: Boolean, val canRedo: Boolean, val complete: Set<Int>, val solved: Boolean, val fullButWrong: Boolean, val hints: Int,
+    /** Wie oft jede Zahl noch fehlt; null, wenn nicht gewünscht. */
+    val remaining: List<Int>?, val tip: TipUi?,
 )
 data class GameMeta(val id: Long, val difficulty: GameDifficulty, val custom: Boolean, val daily: String?)
+/** Kurze Meldung in der Statuszeile. */
+data class Notice(val text: Int, val count: Int? = null)
 data class Win(val time: Int?, val hints: Int, val best: Boolean)
 
 class AppModel(app: Application) : AndroidViewModel(app) {
@@ -46,6 +57,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var time by mutableIntStateOf(0)
         private set
     var win by mutableStateOf<Win?>(null)
+    var notice by mutableStateOf<Notice?>(null)
     /** Brett von *Eigenes Sudoku*. */
     var draft by mutableStateOf<BoardUi?>(null)
         private set
@@ -55,6 +67,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private var engine: Engine? = null
     private var draftEngine: Engine? = null
+    /** Hinweis zum Brett [board]; [at] ist die Stelle in den Stufen, -1 = ausgeblendet. */
+    private class Tip(val board: IntArray, val steps: List<Step>, var at: Int = 0) {
+        val stages = if (steps.size == 1) 2 else steps.size
+        fun show() = if (at < 0) null else if (steps.size == 1) TipUi(steps[0], at == 0, 1, 1) else TipUi(steps[at], false, at + 1, steps.size)
+    }
+    private var tip: Tip? = null
     private val saves = Channel<AppData>(Channel.CONFLATED)
     private var restocking: Job? = null
 
@@ -117,10 +135,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun resume(g: SavedGame) {
         val e = Engine(GameType.ofSize(g.size)!!, g.level.toIntArray(), g.solution.toIntArray(), rules())
         e.restore(g.values.toIntArray(), g.notes.toIntArray(), g.time, g.hints)
+        e.importHistory(g.history, g.step)
         open(e, GameMeta(g.id, GameDifficulty.valueOf(g.difficulty), g.custom, g.daily))
     }
 
-    private fun open(e: Engine, m: GameMeta) { engine = e; meta = m; time = e.time; win = null; refresh(); screen = Screen.Game }
+    private fun open(e: Engine, m: GameMeta) { engine = e; meta = m; time = e.time; win = null; tip = null; notice = null; refresh(); screen = Screen.Game }
     fun deleteGame(g: SavedGame) = change { d -> d.copy(games = d.games.filter { it.id != g.id }) }
 
     /** Legt im Hintergrund je Größe und Stufe zwei Rätsel auf Vorrat. */
@@ -142,6 +161,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val e = engine ?: return
         if (e.solved) return
         e.action()
+        notice = null
+        if (tip?.board?.contentEquals(e.currentValues()) == false) tip = null
         refresh()
         time = e.time
         if (e.solved) finish(e) else keep()
@@ -155,19 +176,38 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun toggleNotes() = play { noteMode = !noteMode }
     fun reset() = play { reset() }
 
+    fun fillNotes() {
+        var n = 0
+        tip?.at = -1
+        play { n = fillNotes() }
+        notice = if (n > 0) Notice(R.plurals.notes_filled, n) else Notice(R.string.notes_none)
+    }
+
     /** Liefert true, wenn vorher gefragt werden muss (erster Hinweis in einem gezählten Spiel). */
     fun requestHint(): Boolean {
         val e = engine ?: return false
         if (e.solved) return false
-        if (!e.validCellSelected) { say(R.string.hint_usage); return false }
+        if (!e.validCellSelected) {
+            // Schon gezeigter Hinweis: weiterblättern, ohne neu zu zählen
+            tip?.let { it.at = if (it.at + 1 < it.stages) it.at + 1 else -1; notice = null; refresh(); return false }
+            if (e.hasMistake) { notice = Notice(R.string.tip_wrong); return false }
+        }
         if (e.usedHints == 0 && meta?.custom == false) return true
         hint()
         return false
     }
 
     fun hint() {
-        if (engine?.validCellSelected == true && meta?.custom == false) stat { it.copy(hints = it.hints + 1) }
-        play { hint() }
+        val e = engine ?: return
+        if (!e.validCellSelected) {
+            val values = e.currentValues()
+            val steps = Hints(e.type).next(values)
+            if (steps == null) { notice = Notice(R.string.tip_none); return }
+            play { countHint() }
+            tip = Tip(values, steps)
+            refresh()
+        } else play { hint() }
+        if (meta?.custom == false) stat { it.copy(hints = it.hints + 1) }
     }
 
     fun tick() {
@@ -204,19 +244,28 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun keep() {
         val e = engine ?: return; val m = meta ?: return
         if (e.solved) return
-        val g = SavedGame(m.id, e.size, m.difficulty.name, e.level().toList(), e.solution.toList(), e.currentValues().toList(), e.currentNotes().toList(), e.time, e.usedHints, m.custom, m.daily, System.currentTimeMillis())
+        val (history, step) = e.exportHistory()
+        val g = SavedGame(m.id, e.size, m.difficulty.name, e.level().toList(), e.solution.toList(), e.currentValues().toList(), e.currentNotes().toList(), e.time, e.usedHints, m.custom, m.daily, System.currentTimeMillis(), history, step)
         change { d -> d.copy(games = listOf(g) + d.games.filter { it.id != m.id }) }
     }
 
     private fun refresh() { board = engine?.let(::snapshot); draft = draftEngine?.let(::snapshot) }
 
     private fun snapshot(e: Engine): BoardUi {
-        val s = settings
+        val s = settings; val t = if (e === engine) tip?.show() else null
+        val target = t?.step?.target ?: -1; val digits = t?.step?.digits.orEmpty().fold(0) { m, v -> m or (1 shl (v - 1)) }
+        val marks = Array(e.size * e.size) { Mark.None }
+        if (t != null) {
+            t.step.unit?.cells?.forEach { marks[it] = Mark.Unit }
+            if (!t.whereOnly) { t.step.removed.keys.forEach { marks[it] = Mark.Gone }; t.step.evidence.forEach { marks[it] = Mark.Evidence } }
+        }
         return BoardUi(
             e.type,
-            List(e.size * e.size) { i -> CellUi(e.value(i), e.notes(i), e.isFixed(i), e.cellState(i, s.connected, s.sameValues, s.sameNotes), if (s.sameNotes && e.highlight > 0 && e.hasNote(i, e.highlight)) e.highlight else 0) },
+            List(e.size * e.size) { i -> CellUi(e.value(i), e.notes(i), e.isFixed(i), e.cellState(i, s.connected, s.sameValues, s.sameNotes), 
+                (if (s.sameNotes && e.highlight > 0) 1 shl (e.highlight - 1) else 0) or (if (marks[i] == Mark.Evidence || marks[i] == Mark.Gone) digits else 0), marks[i], i == target) },
             e.errors, e.selectedCell, e.validCellSelected, e.selectedValue, e.noteMode, e.canUndo, e.canRedo,
             (1..e.size).filterTo(mutableSetOf()) { e.count(it) == e.size }, e.solved, e.fullButWrong, e.usedHints,
+            if (s.remaining && e === engine) List(e.size) { (e.size - e.count(it + 1)).coerceAtLeast(0) } else null, t,
         )
     }
 

@@ -195,6 +195,7 @@ fun SettingsScreen(m: AppModel) = Page(stringResource(R.string.settings)) {
     Head(R.string.s_game)
     Group {
         Toggle(R.string.s_autonotes, R.string.s_autonotes_d, s.autoNotes) { v -> m.set { it.copy(autoNotes = v) } }
+        Toggle(R.string.s_remaining, R.string.s_remaining_d, s.remaining) { v -> m.set { it.copy(remaining = v) } }
         Toggle(R.string.s_notimer, R.string.s_notimer_d, s.noTimer) { v -> m.set { it.copy(noTimer = v) } }
         Toggle(R.string.s_timerreset, R.string.s_timerreset_d, s.timerReset && !s.noTimer, !s.noTimer) { v -> m.set { it.copy(timerReset = v) } }
         Toggle(R.string.s_screen, null, s.keepScreenOn) { v -> m.set { it.copy(keepScreenOn = v) } }

@@ -4,8 +4,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Hints that explain: with no empty cell selected, the bulb marks the next cell that can be solved, a second tap says why.
+  On harder puzzles it goes through the steps one by one. With an empty cell selected, it solves that cell as before.
+- Number keys show how often each number is still missing. Can be turned off in the settings.
+- Menu entry *Fill in all notes*. Your own notes stay, and one undo takes everything back.
+- Undo and redo still work after leaving a game or restarting the app.
+
 ### Fixed
 
+- Highlighted notes were hard to see on coloured cells in dark mode.
 - Easy 9×9 puzzles no longer form swastika-like patterns. Their givens are now mirrored instead of rotated, and every
   new puzzle is checked for such patterns. Puzzles already prepared by 0.1.0 are checked as well.
 

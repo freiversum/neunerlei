@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -87,21 +88,26 @@ fun Board(ui: BoardUi, symbols: SymbolSet, onTap: (Int) -> Unit, modifier: Modif
 @Composable
 private fun Cell(i: Int, cell: CellUi, conflict: Boolean, type: GameType, symbols: SymbolSet, measurer: TextMeasurer, onTap: () -> Unit) {
     val s = MaterialTheme.colorScheme; val motion = MaterialTheme.motionScheme
-    val background by animateColorAsState(when (cell.state) {
+    val linked = lerp(s.secondaryContainer, s.primary, .10f)
+    val chosen = cell.state == CellState.Selected || cell.state == CellState.SelectedFixed
+    // Ein gezeigter Hinweis geht vor den üblichen Hervorhebungen, nur das gewählte Feld bleibt
+    val state = if (chosen) cell.state else when (cell.mark) { Mark.None -> cell.state; Mark.Unit -> CellState.Connected; Mark.Evidence -> CellState.Value; Mark.Gone -> CellState.Default }
+    val background by animateColorAsState(when (state) {
         CellState.Default -> s.surfaceContainerHigh
-        CellState.Connected -> lerp(s.secondaryContainer, s.primary, .10f)
+        CellState.Connected -> linked
         CellState.Value -> s.tertiaryContainer
         CellState.Selected -> s.primary
         CellState.SelectedFixed -> s.inverseSurface
     }, motion.fastEffectsSpec(), label = "Feld")
-    val ink = when (cell.state) {
+    val ink = when (state) {
         CellState.Selected -> s.onPrimary
         CellState.SelectedFixed -> s.inverseOnSurface
         CellState.Value -> s.onTertiaryContainer
         else -> if (cell.fixed) s.onSurface else if (cell.value > 0) s.primary else s.onSurfaceVariant
     }
-    val selected = cell.state == CellState.Selected || cell.state == CellState.SelectedFixed
-    val round by animateFloatAsState(if (selected) 1f else 0f, motion.fastSpatialSpec(), label = "Form")
+    val selected = chosen
+    val round by animateFloatAsState(if (selected || cell.target) 1f else 0f, motion.fastSpatialSpec(), label = "Form")
+    val ring by animateFloatAsState(if (cell.target) 1f else 0f, motion.fastSpatialSpec(), label = "Hinweis")
     val pop = remember { Animatable(1f) }
     var last by remember { mutableIntStateOf(cell.value) }
     LaunchedEffect(cell.value) {
@@ -110,6 +116,7 @@ private fun Cell(i: Int, cell: CellUi, conflict: Boolean, type: GameType, symbol
     }
     val r = i / type.size; val c = i % type.size
     val place = stringResource(R.string.row_col, r + 1, c + 1); val empty = stringResource(R.string.empty); val given = stringResource(R.string.given); val conflictText = stringResource(R.string.conflict)
+    val role = if (cell.target) stringResource(R.string.mark_target) else when (cell.mark) { Mark.Evidence -> stringResource(R.string.mark_evidence); Mark.Gone -> stringResource(R.string.mark_gone); else -> null }
     val noted = if (cell.notes != 0) stringResource(R.string.noted, (1..type.size).filter { cell.notes shr (it - 1) and 1 == 1 }.joinToString(" ") { symbols[it] }) else null
     val tap by rememberUpdatedState(onTap)
 
@@ -117,9 +124,9 @@ private fun Cell(i: Int, cell: CellUi, conflict: Boolean, type: GameType, symbol
         // Wie im Original: das Feld reagiert schon beim Aufsetzen des Fingers
         .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume(); tap() } }
         .semantics {
-            contentDescription = place + ", " + (if (cell.value > 0) symbols[cell.value] else noted ?: empty) + (if (cell.fixed) ", $given" else "") + if (conflict) ", $conflictText" else ""
+            contentDescription = place + ", " + (if (cell.value > 0) symbols[cell.value] else noted ?: empty) + (if (cell.fixed) ", $given" else "") + (if (conflict) ", $conflictText" else "") + if (role != null) ", $role" else ""
             this.selected = selected
-            role = Role.Button
+            this.role = Role.Button
             onClick { tap(); true }
         }
         .drawBehind {
@@ -127,17 +134,28 @@ private fun Cell(i: Int, cell: CellUi, conflict: Boolean, type: GameType, symbol
             val l = c % type.sectionWidth == 0; val e = c % type.sectionWidth == type.sectionWidth - 1
             val outer = (if (type.size > 9) 9.dp else 14.dp).toPx(); val full = size.minDimension * .32f
             fun corner(edge: Boolean) = CornerRadius(((if (edge) outer else 0f).let { it + (full - it) * round }).coerceAtLeast(0f))
-            drawPath(Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, corner(t && l), corner(t && e), corner(b && e), corner(b && l))) }, background)
+            val shape = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, corner(t && l), corner(t && e), corner(b && e), corner(b && l))) }
+            drawPath(shape, background)
+            if (cell.mark == Mark.Gone && !chosen) clipPath(shape) {
+                var x = -size.height
+                while (x < size.width) { drawLine(s.outlineVariant, Offset(x, size.height), Offset(x + size.height, 0f), 1.5.dp.toPx()); x += 6.dp.toPx() }
+            }
+            if (ring > .01f) {
+                val k = 3.dp.toPx(); val grow = (1 - ring.coerceAtMost(1f)) * size.minDimension * .2f
+                drawRoundRect(s.tertiary, Offset(k / 2 + grow, k / 2 + grow), Size(size.width - k - 2 * grow, size.height - k - 2 * grow), CornerRadius((full - k / 2).coerceAtLeast(0f)), Stroke(k), alpha = ring.coerceIn(0f, 1f))
+            }
             if (cell.value > 0) {
                 val text = symbols[cell.value]
                 scale(pop.value) { glyph(measurer, text, size.minDimension * .62f * shrink(text), if (cell.fixed) Fonts.heavy else Fonts.body, ink, center) }
             } else if (cell.notes != 0) {
                 val cols = if (type.size > 9) 4 else 3; val rows = (type.size + cols - 1) / cols
                 val m = size.minDimension * .06f; val w = (size.width - 2 * m) / cols; val h = (size.height - 2 * m) / rows
+                // Dunkel sind tertiary und tertiaryContainer fast gleich: dort umgekehrt zeichnen
+                val onColour = state == CellState.Value
                 for (v in 1..type.size) if (cell.notes shr (v - 1) and 1 == 1) {
-                    val p = Offset(m + ((v - 1) % cols + .5f) * w, m + ((v - 1) / cols + .5f) * h); val hi = v == cell.highlight; val text = symbols[v]
-                    if (hi) { val k = minOf(w, h) * 1.04f; drawRoundRect(s.tertiary, p - Offset(k / 2, k / 2), Size(k, k), CornerRadius(k * .3f)) }
-                    glyph(measurer, text, minOf(w, h) * .92f * shrink(text), if (hi) Fonts.heavy else Fonts.medium, if (hi) s.onTertiary else ink, p)
+                    val p = Offset(m + ((v - 1) % cols + .5f) * w, m + ((v - 1) / cols + .5f) * h); val hi = cell.highlight shr (v - 1) and 1 == 1; val text = symbols[v]
+                    if (hi) { val k = minOf(w, h) * 1.04f; drawRoundRect(if (onColour) ink else s.tertiary, p - Offset(k / 2, k / 2), Size(k, k), CornerRadius(k * .3f)) }
+                    glyph(measurer, text, minOf(w, h) * .92f * shrink(text), if (hi) Fonts.heavy else Fonts.medium, if (hi) (if (onColour) background else s.onTertiary) else ink, p)
                 }
             }
         })

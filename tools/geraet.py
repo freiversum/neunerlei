@@ -17,6 +17,9 @@ def ui():
     return r
 def tap(*ps, gap=.12): sh("; ".join(f"input tap {x} {y}; sleep {gap}" for x, y in ps))
 def check(what, ok): print(("ok      " if ok else "FEHLER  ") + what); assert ok, what
+def keys(u, n):
+    """Zahlentasten; die Beschreibung trägt Restzahl oder „vollständig“."""
+    return {v: next(p for t, p in u.items() if re.fullmatch(rf"{v}(, (vollständig|noch \d+))?", t)) for v in range(1, n + 1)}
 def game(): time.sleep(.6); return data()["games"][0]
 
 def launch():

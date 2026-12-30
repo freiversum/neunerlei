@@ -30,7 +30,8 @@
 - **Four sizes, four levels.** 6×6, 9×9, 12×12 and 16×16, from easy to expert. Puzzles are generated on your phone.
 - **Sudoku of the day.** One puzzle a day, the same for everyone who plays it.
 - **Your own sudoku.** Type one in from a newspaper, or import and share puzzles as a link.
-- **Help when you want it.** Highlighting, conflict marks, hints and the timer can each be left out.
+- **Help when you want it.** Hints show the next cell and explain why. Highlighting, conflict marks and the timer can be
+  turned off.
 - **As many saved games as you like**, plus statistics for every size and level.
 - **Your colours.** The app takes its colours from your wallpaper, in light and dark. Six sets of symbols, from digits to Greek letters.
 

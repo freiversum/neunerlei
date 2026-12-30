@@ -41,7 +41,8 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            // -PdebugSuffix=.test: Testfassung neben der installierten Debug-App, deren Spiele unberührt bleiben
+            applicationIdSuffix = providers.gradleProperty("debugSuffix").getOrElse(".debug")
             versionNameSuffix = "-debug"
         }
         release {

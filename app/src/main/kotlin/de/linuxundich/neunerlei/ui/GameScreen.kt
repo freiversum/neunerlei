@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -41,6 +43,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import de.linuxundich.neunerlei.*
 import de.linuxundich.neunerlei.R
 import de.linuxundich.neunerlei.core.GameDifficulty
+import de.linuxundich.neunerlei.core.Reason
+import de.linuxundich.neunerlei.core.UnitKind
 import kotlinx.coroutines.delay
 
 @Composable
@@ -50,6 +54,7 @@ fun GameScreen(m: AppModel) {
     var menu by remember { mutableStateOf(false) }
     var ask by remember { mutableStateOf<String?>(null) }
     DisposableEffect(m.settings.keepScreenOn) { view.keepScreenOn = m.settings.keepScreenOn; onDispose { view.keepScreenOn = false } }
+    LaunchedEffect(m.notice) { if (m.notice != null) { delay(7000); m.notice = null } }
     LaunchedEffect(owner) { owner.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { delay(1000); m.tick() } } }
 
     Box {
@@ -62,6 +67,7 @@ fun GameScreen(m: AppModel) {
                 Box {
                     IconButton({ menu = true }, shapes = IconButtonDefaults.shapes()) { Icon(Icons.More, stringResource(R.string.menu)) }
                     DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp)) {
+                        DropdownMenuItem({ Text(stringResource(R.string.fill_notes)) }, { menu = false; m.fillNotes() }, leadingIcon = { Icon(Icons.Magic, null) }, enabled = !ui.solved)
                         DropdownMenuItem({ Text(stringResource(R.string.reset)) }, { menu = false; ask = "reset" }, leadingIcon = { Icon(Icons.Reset, null) }, enabled = !ui.solved)
                         DropdownMenuItem({ Text(stringResource(R.string.share)) }, {
                             menu = false
@@ -71,7 +77,7 @@ fun GameScreen(m: AppModel) {
                     }
                 }
             }
-            PlayArea(ui, m.settings.symbols, m::tapCell, m::tapValue, status = { Mode(ui, m.settings.symbols) }) {
+            PlayArea(ui, m.settings.symbols, m::tapCell, m::tapValue, status = { Mode(ui, m.settings.symbols, m.notice) }) {
                 Tool(Icons.Undo, stringResource(R.string.undo), enabled = ui.canUndo, onClick = m::undo)
                 Tool(Icons.Redo, stringResource(R.string.redo), enabled = ui.canRedo, onClick = m::redo)
                 Tool(Icons.Hint, stringResource(R.string.hint)) { if (m.requestHint()) ask = "hint" }
@@ -131,7 +137,7 @@ private fun Controls(ui: BoardUi, symbols: SymbolSet, onValue: (Int) -> Unit, mo
         Row(Modifier.fillMaxWidth().height(keyHeight * rows + gap * (rows - 1)), Arrangement.spacedBy(gap)) {
             Column(Modifier.weight(if (n == 6) 1.1f else 1.5f), Arrangement.spacedBy(gap)) {
                 for (r in 0 until rows) Row(Modifier.weight(1f), Arrangement.spacedBy(gap)) {
-                    for (c in 0 until columns) { val v = r * columns + c + 1; Key(symbols[v], v == ui.selectedValue, v in ui.complete, ui.noteMode, Modifier.weight(1f).fillMaxHeight()) { onValue(v) } }
+                    for (c in 0 until columns) { val v = r * columns + c + 1; Key(symbols[v], v == ui.selectedValue, v in ui.complete, ui.noteMode, ui.remaining?.get(v - 1), Modifier.weight(1f).fillMaxHeight()) { onValue(v) } }
                 }
             }
             ToolGrid(if (n == 6) 3 else 2, rows, gap, Modifier.weight(1f), tools)
@@ -154,7 +160,7 @@ private fun ToolGrid(columns: Int, rows: Int, gap: Dp, modifier: Modifier, tools
 }
 
 @Composable
-private fun Key(text: String, locked: Boolean, complete: Boolean, notes: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Key(text: String, locked: Boolean, complete: Boolean, notes: Boolean, remaining: Int?, modifier: Modifier, onClick: () -> Unit) {
     val s = MaterialTheme.colorScheme; val motion = MaterialTheme.motionScheme
     val source = remember { MutableInteractionSource() }; val pressed by source.collectIsPressedAsState()
     val corner by animateDpAsState(if (pressed) 10.dp else 20.dp, motion.fastSpatialSpec(), label = "Ecke")
@@ -164,9 +170,10 @@ private fun Key(text: String, locked: Boolean, complete: Boolean, notes: Boolean
     val shape by animateFloatAsState(if (locked) 1f else 0f, motion.defaultSpatialSpec(), label = "Wellenform")
     val scale by animateFloatAsState(if (notes) .58f else 1f, motion.fastSpatialSpec(), label = "Notizgröße")
     val done = stringResource(R.string.complete)
+    val left = if (remaining != null && !complete) ", " + stringResource(R.string.remaining, remaining) else ""
     BoxWithConstraints(
         modifier.clip(RoundedCornerShape(corner.coerceAtLeast(0.dp))).background(background).clickable(source, ripple(), onClick = onClick)
-            .semantics { role = Role.Button; selected = locked; contentDescription = text + if (complete) ", $done" else "" },
+            .semantics { role = Role.Button; selected = locked; contentDescription = text + (if (complete) ", $done" else "") + left },
         Alignment.Center,
     ) {
         // Fest gewählte Zahl: die Taste wird zur Wellenform
@@ -174,6 +181,12 @@ private fun Key(text: String, locked: Boolean, complete: Boolean, notes: Boolean
             .clip(MaterialShapes.Cookie9Sided.toShape()).background(s.primary))
         Text(text, Modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clearAndSetSemantics {}, color = ink, fontFamily = Fonts.strong, maxLines = 1, softWrap = false,
             fontSize = (minOf(maxWidth, maxHeight) * when (text.length) { 1 -> .44f; 2 -> .36f; 3 -> .28f; else -> .24f }).value.coerceAtMost(32f).nonScaled())
+        // Restzahl in der Ecke; auf der Wellenform unter der Zahl, weil die Ecke dort fehlt
+        if (left.isNotEmpty()) {
+            val small = minOf(maxWidth, maxHeight) < 68.dp
+            Text("$remaining", (if (locked) Modifier.align(Alignment.Center).offset(y = minOf(maxWidth, maxHeight) * .31f) else Modifier.align(Alignment.TopEnd).padding(top = if (small) 4.dp else 7.dp, end = if (small) 8.dp else 10.dp)).clearAndSetSemantics {},
+                color = ink.copy(alpha = ink.alpha * .85f), fontFamily = Fonts.medium, fontSize = (if (small || locked) 12f else 14f).nonScaled(), lineHeight = 16f.nonScaled(), maxLines = 1)
+        }
         if (complete && !locked) Icon(Icons.Check, null, Modifier.align(Alignment.TopEnd).padding(8.dp).size(14.dp), tint = ink)
     }
 }
@@ -203,8 +216,17 @@ fun Tool(icon: ImageVector, label: String, enabled: Boolean = true, wide: Boolea
 
 /** Zeigt, was die nächste Eingabe bewirkt. */
 @Composable
-private fun Mode(ui: BoardUi, symbols: SymbolSet) {
+private fun Mode(ui: BoardUi, symbols: SymbolSet, notice: Notice?) {
     val s = MaterialTheme.colorScheme; val n = ui.noteMode
+    // Mit gewähltem freien Feld zählt wieder die Eingabe; die Markierung auf dem Brett bleibt
+    val tip = ui.tip?.takeIf { !ui.validCell && !ui.solved }
+    if (tip != null || notice != null) return Status(
+        s.tertiary, true,
+        if (notice != null) notice.count?.let { pluralStringResource(notice.text, it, it) } ?: stringResource(notice.text) else tipText(tip!!, symbols), s.onSurface,
+    ) {
+        if (notice == null && tip!!.count > 1) Text("${tip.number}/${tip.count}", Modifier.padding(horizontal = 6.dp), color = s.onTertiary, fontFamily = Fonts.heavy, fontSize = 15f.nonScaled(), maxLines = 1)
+        else Icon(if (notice?.count != null || notice?.text == R.string.notes_none) Icons.Note else Icons.Hint, null, Modifier.size(20.dp), tint = s.onTertiary)
+    }
     val digit: String?; val text: Int; val color: Color; val ink: Color; val round: Boolean
     when {
         ui.solved -> { digit = null; text = R.string.m_solved; color = s.primary; ink = s.onPrimary; round = true }
@@ -215,14 +237,39 @@ private fun Mode(ui: BoardUi, symbols: SymbolSet) {
         ui.selectedCell >= 0 -> { digit = symbols[ui.cells[ui.selectedCell].value]; text = R.string.m_fixed; color = s.inverseSurface; ink = s.inverseOnSurface; round = false }
         else -> { digit = null; text = if (n) R.string.m_idle_n else R.string.m_idle; color = s.surfaceContainerHighest; ink = s.onSurface; round = false }
     }
+    Status(color, round, stringResource(text), s.onSurfaceVariant) {
+        if (digit != null) Text(digit, Modifier.padding(horizontal = 8.dp), color = ink, fontFamily = Fonts.heavy, fontSize = 18.sp, maxLines = 1)
+        else Icon(if (ui.solved) Icons.Check else if (n) Icons.Note else Icons.Touch, null, Modifier.size(20.dp), tint = ink)
+    }
+}
+
+@Composable
+private fun tipText(t: TipUi, symbols: SymbolSet): String {
+    val a = symbols[t.step.digits[0]]; val b = t.step.digits.getOrNull(1)?.let { symbols[it] } ?: ""
+    fun by(block: Int, row: Int, column: Int) = when (t.step.unit?.kind) { UnitKind.Row -> row; UnitKind.Column -> column; else -> block }
+    return stringResource(when {
+        t.whereOnly && t.step.unit == null -> R.string.tip_where
+        t.whereOnly -> by(R.string.tip_where_block, R.string.tip_where_row, R.string.tip_where_column)
+        else -> when (t.step.reason) {
+            Reason.LastFree -> by(R.string.tip_last_block, R.string.tip_last_row, R.string.tip_last_column)
+            Reason.OnlyPlace -> by(R.string.tip_place_block, R.string.tip_place_row, R.string.tip_place_column)
+            Reason.OnlyDigit -> R.string.tip_digit
+            Reason.Locked -> R.string.tip_locked
+            Reason.Pair -> R.string.tip_pair
+            Reason.HiddenPair -> R.string.tip_hidden_pair
+        }
+    }, a, b)
+}
+
+/** Statuszeile mit fester Höhe, damit das Brett nie springt; lange Texte werden kleiner statt abgeschnitten. */
+@Composable
+private fun Status(color: Color, round: Boolean, text: String, textColor: Color, badge: @Composable () -> Unit) {
     val corner by animateDpAsState(if (round) 18.dp else 12.dp, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "Ecke")
     val background by animateColorAsState(color, MaterialTheme.motionScheme.fastEffectsSpec(), label = "Modus")
     Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Box(Modifier.height(36.dp).widthIn(min = 36.dp).clip(RoundedCornerShape(corner.coerceAtLeast(0.dp))).background(background), Alignment.Center) {
-            if (digit != null) Text(digit, Modifier.padding(horizontal = 8.dp), color = ink, fontFamily = Fonts.heavy, fontSize = 18.sp, maxLines = 1)
-            else Icon(if (ui.solved) Icons.Check else if (n) Icons.Note else Icons.Touch, null, Modifier.size(20.dp), tint = ink)
-        }
-        Text(stringResource(text), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = s.onSurfaceVariant, fontFamily = Fonts.medium, fontSize = 15.sp, lineHeight = 20.sp, maxLines = 2)
+        Box(Modifier.height(36.dp).widthIn(min = 36.dp).clip(RoundedCornerShape(corner.coerceAtLeast(0.dp))).background(background), Alignment.Center) { badge() }
+        Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = textColor, fontFamily = Fonts.medium, letterSpacing = 0.sp, lineHeight = 1.3.em, maxLines = 2,
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 15.sp))
     }
 }
 
