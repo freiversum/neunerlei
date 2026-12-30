@@ -4,7 +4,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-First release, planned as 0.1.0.
+## [0.1.0] - 2026-12-30
+
+First release.
 
 ### Added
 - Sudoku with the input logic of Privacy Friendly Sudoku: cell first, number first, notes, undo, hints, conflict marks
@@ -17,3 +19,6 @@ First release, planned as 0.1.0.
 ### Different from Privacy Friendly Sudoku
 - Conflicts are also marked after undo and redo
 - With *Input errors* off, a full but wrong board stays unmarked; the line below the board says so instead
+
+[Unreleased]: https://github.com/freiversum/neunerlei/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/freiversum/neunerlei/releases/tag/v0.1.0

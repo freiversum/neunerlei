@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Neunerlei icon" width="128" height="128">
+  <img src="docs/icon.png" alt="Neunerlei icon" width="128" height="128">
 </p>
 
 <h1 align="center">Neunerlei</h1>
