@@ -23,10 +23,14 @@ object Puzzles {
             val found = synchronized(lock) {
                 val q = QQWing(type, difficulty)
                 q.setRecordHistory(true)
-                q.generatePuzzleSymmetry(if (type == GameType.Default_9x9 && difficulty == GameDifficulty.Easy) Symmetry.ROTATE90 else Symmetry.NONE)
+                // Das Original dreht leichte Rätsel um 90 Grad, dabei entstehen Hakenkreuze (dort Issue 164): hier gespiegelt
+                val mirrored = type == GameType.Default_9x9 && difficulty == GameDifficulty.Easy
+                val symmetry = if (!mirrored) Symmetry.NONE else if (Math.random() < 0.5) Symmetry.MIRROR else Symmetry.FLIP
+                q.generatePuzzleSymmetry(symmetry)
                 val level = q.puzzle.copyOf()
                 q.solve()
                 val solution = q.solution.copyOf()
+                if (mirrored) fillUp(level, solution, symmetry)
                 when {
                     q.difficulty == difficulty -> Puzzle(type, difficulty, level, solution)
                     // Große Bretter landen fast immer bei „Profi“: Vorgaben ergänzen, bis die Einstufung passt
@@ -34,9 +38,19 @@ object Puzzles {
                     else -> null
                 }
             }
-            if (found != null) return found
+            if (found != null && Patterns.acceptable(type, found.level)) return found
         }
         return null
+    }
+
+    /** Gespiegelte Rätsel haben weniger Vorgaben als gedrehte: paarweise ergänzen, damit „Leicht“ so leicht bleibt. */
+    private fun fillUp(level: IntArray, solution: IntArray, symmetry: Symmetry) {
+        val target = (30..33).random()
+        for (i in level.indices.filter { level[it] == 0 }.shuffled()) {
+            if (level.count { it > 0 } >= target) return
+            val r = i / 9; val c = i % 9
+            for (k in listOf(i, if (symmetry == Symmetry.MIRROR) r * 9 + 8 - c else (8 - r) * 9 + c)) level[k] = solution[k]
+        }
     }
 
     private fun relax(type: GameType, target: GameDifficulty, start: IntArray, solution: IntArray): Puzzle? {

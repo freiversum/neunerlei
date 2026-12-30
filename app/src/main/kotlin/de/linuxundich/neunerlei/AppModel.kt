@@ -28,7 +28,10 @@ data class Win(val time: Int?, val hints: Int, val best: Boolean)
 
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val store = Store(app)
-    var data by mutableStateOf(store.load())
+    // Vorräte aus 0.1.0 können noch unerwünschte Muster enthalten
+    var data by mutableStateOf(store.load().let { d ->
+        d.copy(pool = d.pool.filter { Patterns.acceptable(GameType.ofSize(it.size)!!, it.level.toIntArray()) })
+    })
         private set
     val settings get() = data.settings
 

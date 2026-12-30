@@ -4,6 +4,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Easy 9×9 puzzles no longer form swastika-like patterns. Their givens are now mirrored instead of rotated, and every
+  new puzzle is checked for such patterns. Puzzles already prepared by 0.1.0 are checked as well.
+
 ## [0.1.0] - 2026-12-30
 
 First release.

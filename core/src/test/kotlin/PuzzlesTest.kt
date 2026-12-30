@@ -24,6 +24,32 @@ class PuzzlesTest {
         }
     }
 
+    private fun board(vararg rows: String) = rows.joinToString("").map { if (it == '#') 1 else 0 }.toIntArray()
+
+    @Test fun recognisesHookedCrosses() {
+        val cross = board("#...#####", "#...#....", "#...#....", "#...#....", "#########", "....#...#", "....#...#", "....#...#", "#####...#")
+        val flipped = IntArray(81) { cross[it / 9 * 9 + 8 - it % 9] }
+        val small = IntArray(81).also { b -> listOf("#.###", "#.#..", "#####", "..#.#", "###.#").forEachIndexed { r, s -> s.forEachIndexed { c, x -> if (x == '#') b[(r + 3) * 9 + c + 1] = 1 } } }
+        for (b in listOf(cross, flipped, small)) {
+            assertTrue(Patterns.hookedCross(9, b))
+            assertTrue(Patterns.hookedCross(9, IntArray(81) { 1 - b[it] }))
+        }
+        val plus = IntArray(81) { if (it / 9 == 4 || it % 9 == 4) 1 else 0 }
+        assertFalse(Patterns.hookedCross(9, plus))
+        assertFalse(Patterns.acceptable(GameType.Default_9x9, plus))
+    }
+
+    @Test fun easyPuzzlesAreMirrored() {
+        repeat(150) {
+            val p = Puzzles.generate(GameType.Default_9x9, GameDifficulty.Easy)!!
+            val given = { i: Int -> p.level[i] > 0 }
+            assertTrue((0..80).all { given(it) == given(it / 9 * 9 + 8 - it % 9) } || (0..80).all { given(it) == given((8 - it / 9) * 9 + it % 9) })
+            assertTrue(Patterns.acceptable(p.type, p.level))
+            assertTrue(p.level.count { it > 0 } in 30..36)
+            assertEquals(GameDifficulty.Easy, Puzzles.check(p.type, p.level)!!.difficulty)
+        }
+    }
+
     @Test fun dailyIsStable() {
         val a = Puzzles.daily(LocalDate.of(2026, 12, 30))
         Puzzles.generate(GameType.Default_6x6, GameDifficulty.Easy)

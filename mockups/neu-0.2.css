@@ -1,0 +1,17 @@
+
+.k .rest{position:absolute;right:10px;top:8px;font-size:14px;line-height:16px;font-weight:620;opacity:.8;font-variant-numeric:tabular-nums}
+.k.done .rest{display:none}.k.lock .rest{color:var(--on-surface-variant);right:1px;top:0}
+.n16 .k .rest,.n12 .k .rest{right:8px;top:5px;font-size:12px;line-height:14px}.n12 .k.lock .rest,.n16 .k.lock .rest{color:inherit}
+.c.t-ein{background:var(--cell-conn)}
+.c.t-bel{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.c.t-bel .nt{color:inherit}
+.c.t-weg{background:repeating-linear-gradient(135deg,var(--cell) 0 5px,var(--sc-highest) 5px 7px)}
+.c.t-ziel{border-radius:32%}.c.t-ziel:after{content:"";position:absolute;inset:0;border:3px solid var(--tertiary);border-radius:inherit;animation:ziel .5s var(--spring)}
+@keyframes ziel{from{transform:scale(.6);opacity:0}}
+.mode.tipp{height:44px;font-size:15px;line-height:20px;color:var(--on-surface)}
+.mode.tipp b{background:var(--tertiary);color:var(--on-tertiary);border-radius:18px}
+.menu{min-width:252px}
+.sc button.w{grid-column:span 2}.sc button{text-align:left;padding:10px 16px}
+.panel ol{padding-left:20px;font-size:15px;line-height:22px;color:var(--on-surface-variant);display:grid;gap:6px;margin:0 0 12px}
+.nt .th{background:var(--tertiary);color:var(--on-tertiary);font-weight:750}
+.B.n9 .ctl{grid-template-rows:minmax(0,292px);align-content:end}

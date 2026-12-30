@@ -23,5 +23,7 @@ The rules below were read from the source of Privacy Friendly Sudoku and are bin
 - After undo or redo, the original does not mark a conflict that came back. Here conflicts always match the board.
 - With *Input errors* off, the original still marks conflicts once the board is full. Here nothing is marked;
   the line below the board says that the sudoku is not solved correctly yet.
+- Givens of easy 9×9 puzzles are mirrored. The original rotates them by 90 degrees, which can form swastikas.
+  New puzzles are also checked for such patterns; the sudoku of the day stays identical to the original.
 - 12×12 and 16×16 are available in all levels. Where the generator finds no puzzle of the right level in time,
   clues from the solution are added until it fits.
