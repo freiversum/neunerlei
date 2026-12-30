@@ -16,7 +16,7 @@
 - [x] Remaining count on the number keys, can be turned off
 - [x] Menu entry that fills in all notes, one undo step
 - [x] Keep undo history when a game is resumed
-- [ ] Try the new features on the Pixel 10
+- [x] Test the new features on the Pixel 10
 - [ ] New screenshots, release
 
 Later: calendar for the sudoku of the day, "Is everything right?", zoom for 16×16
