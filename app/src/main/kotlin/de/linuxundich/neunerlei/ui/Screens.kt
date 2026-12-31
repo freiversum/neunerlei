@@ -6,6 +6,7 @@
 package de.linuxundich.neunerlei.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,6 +24,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -212,7 +215,7 @@ fun SettingsScreen(m: AppModel) = Page(stringResource(R.string.settings)) {
     Head(R.string.s_symbols)
     SymbolSet.entries.chunked(3).forEach { row -> Choice(row.map { it to it.list.take(3).joinToString(" ") }, s.symbols) { v -> m.set { it.copy(symbols = v) } } }
     Head(R.string.s_more)
-    Group { Tap(R.string.help) { info = R.string.help }; Tap(R.string.about) { info = R.string.about } }
+    Group { Tap(R.string.help) { info = R.string.help }; Tap(R.string.about) { info = R.string.about }; Freiversum() }
     info?.let { which ->
         val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
         AlertDialog({ info = null }, { Button({ info = null }, ButtonDefaults.shapes()) { Text(stringResource(R.string.close)) } }, title = { Text(stringResource(if (which == R.string.help) which else R.string.app_name)) }, text = {
@@ -242,6 +245,22 @@ private fun Toggle(title: Int, sub: Int?, value: Boolean, enabled: Boolean = tru
 @Composable
 private fun Tap(title: Int, onClick: () -> Unit) = Surface(onClick, Modifier.fillMaxWidth(), shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
     Box(Modifier.heightIn(min = 60.dp).padding(horizontal = 20.dp), Alignment.CenterStart) { Text(stringResource(title), fontFamily = Fonts.medium, fontSize = 16.sp) }
+}
+
+/** Link zur Dachmarke. Öffnet den Browser, die App selbst braucht dafür keinen Netzzugriff. */
+@Composable
+private fun Freiversum() {
+    val browser = LocalUriHandler.current; val url = stringResource(R.string.freiversum_url); val s = MaterialTheme.colorScheme
+    Surface({ runCatching { browser.openUri(url) } }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(6.dp), color = s.surfaceContainer) {
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.ic_freiversum), null, Modifier.size(28.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.freiversum_title), fontFamily = Fonts.medium, fontSize = 16.sp, lineHeight = 22.sp)
+                Text(stringResource(R.string.freiversum_text), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
+            }
+            Icon(Icons.Open, stringResource(R.string.opens_browser), Modifier.size(20.dp), tint = s.onSurfaceVariant)
+        }
+    }
 }
 
 @Composable

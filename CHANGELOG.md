@@ -4,6 +4,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Link to [freiversum](https://freiversum.de/en/) in the settings. It opens in your browser; the app itself still has no
+  network access.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

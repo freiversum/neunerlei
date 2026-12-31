@@ -123,4 +123,9 @@
     <string name="mark_target">can be solved</string>
     <string name="mark_evidence">coloured</string>
     <string name="mark_gone">hatched</string>
+    <!-- Settings: link to freiversum, the umbrella of the independent projects -->
+    <string name="freiversum_title">A star in the freiversum</string>
+    <string name="freiversum_text">Independent projects around Linux and FOSS</string>
+    <string name="freiversum_url">https://freiversum.de/en/</string>
+    <string name="opens_browser">opens in the browser</string>
 </resources>

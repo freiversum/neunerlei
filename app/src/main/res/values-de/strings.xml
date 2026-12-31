@@ -122,4 +122,9 @@
     <string name="mark_target">lösbar</string>
     <string name="mark_evidence">farbig</string>
     <string name="mark_gone">schraffiert</string>
+    <!-- Settings: link to freiversum, the umbrella of the independent projects -->
+    <string name="freiversum_title">Ein Stern im freiversum</string>
+    <string name="freiversum_text">Unabhängige Projekte rund um Linux und FOSS</string>
+    <string name="freiversum_url">https://freiversum.de/</string>
+    <string name="opens_browser">öffnet im Browser</string>
 </resources>
