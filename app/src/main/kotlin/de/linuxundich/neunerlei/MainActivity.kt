@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
 private fun App(m: AppModel) {
     val snack = remember { SnackbarHostState() }; val scope = rememberCoroutineScope(); val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) { m.messages.collect { snack.currentSnackbarData?.dismiss(); scope.launch { snack.showSnackbar(context.getString(it)) } } }
-    BackHandler(m.screen != Screen.Home) { m.win = null; m.go(Screen.Home) }
+    BackHandler(m.screen != Screen.Home) { m.win = null; m.go(if (m.screen == Screen.Level) Screen.Stats else Screen.Home) }
     val motion = MaterialTheme.motionScheme
     Surface(color = MaterialTheme.colorScheme.surface) {
         Box {
@@ -63,7 +63,7 @@ private fun App(m: AppModel) {
                     val dir = if (targetState.ordinal >= initialState.ordinal) 1 else -1
                     (slideInHorizontally(motion.defaultSpatialSpec()) { dir * it / 8 } + fadeIn(motion.defaultEffectsSpec())) togetherWith fadeOut(motion.fastEffectsSpec())
                 }, label = "Seite") {
-                    when (it) { Screen.Home -> HomeScreen(m); Screen.Stats -> StatsScreen(m); Screen.Settings -> SettingsScreen(m); Screen.Game -> GameScreen(m); Screen.Create -> CreateScreen(m) }
+                    when (it) { Screen.Home -> HomeScreen(m); Screen.Stats -> StatsScreen(m); Screen.Settings -> SettingsScreen(m); Screen.Game -> GameScreen(m); Screen.Create -> CreateScreen(m); Screen.Level -> LevelScreen(m) }
                 }
                 if (m.screen.ordinal <= Screen.Settings.ordinal) NavBar(m)
             }

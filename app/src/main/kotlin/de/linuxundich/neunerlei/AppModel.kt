@@ -16,7 +16,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import java.time.LocalDate
 
-enum class Screen { Home, Stats, Settings, Game, Create }
+enum class Screen { Home, Stats, Settings, Game, Create, Level }
 
 /** Rolle eines Felds im gezeigten Hinweis. */
 enum class Mark { None, Unit, Evidence, Gone }
@@ -35,7 +35,11 @@ data class BoardUi(
 data class GameMeta(val id: Long, val difficulty: GameDifficulty, val custom: Boolean, val daily: String?)
 /** Kurze Meldung in der Statuszeile. */
 data class Notice(val text: Int, val count: Int? = null)
-data class Win(val time: Int?, val hints: Int, val best: Boolean)
+/**
+ * [result] fehlt bei Spielen, die nicht zählen. [rank]: Platz in der Bestenliste, wenn alle Spiele einzeln vorliegen.
+ * [days]: Tage in Folge, nur beim ersten Spiel eines Tages.
+ */
+data class Win(val time: Int?, val hints: Int, val result: Result? = null, val rank: Int? = null, val days: Int = 0) { val best get() = result?.record == true }
 
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val store = Store(app)
@@ -55,6 +59,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var meta by mutableStateOf<GameMeta?>(null)
         private set
     var time by mutableIntStateOf(0)
+        private set
+    /** Auf der Statistikseite gewählte Größe und die geöffnete Stufe. */
+    var statsSize by mutableIntStateOf(data.size)
+    var statsLevel by mutableStateOf(GameDifficulty.Easy)
         private set
     var win by mutableStateOf<Win?>(null)
     var notice by mutableStateOf<Notice?>(null)
@@ -86,8 +94,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun go(to: Screen) {
         if (screen == Screen.Game) keep()
+        if (to == Screen.Stats && screen != Screen.Level) statsSize = data.size
         screen = to
     }
+
+    fun openLevel(size: Int, d: GameDifficulty) { statsSize = size; statsLevel = d; go(Screen.Level) }
 
     fun set(f: (Settings) -> Settings) { change { it.copy(settings = f(it.settings)) }; engine?.rules = rules(); refresh() }
     fun choose(size: Int = data.size, difficulty: String = data.difficulty) = change { it.copy(size = size, difficulty = difficulty) }
@@ -221,23 +232,33 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun statKey() = engine!!.size.toString() + "/" + meta!!.difficulty.name
     private fun withStat(d: AppData, f: (Stat) -> Stat) = d.copy(stats = d.stats + (statKey() to f(d.stats[statKey()] ?: Stat())))
     private fun stat(f: (Stat) -> Stat) = change { withStat(it, f) }
-    fun resetStats() = change { it.copy(stats = emptyMap()) }
+    fun resetStats() = change { it.copy(stats = emptyMap(), log = emptyList(), statsReset = true) }
+    fun stat(size: Int, d: GameDifficulty) = data.stats["$size/${d.name}"] ?: Stat()
+    fun playedDays() = Records.days(data.log, if (data.statsReset) emptyList() else data.dailies.filter { it.time != null }.map { it.date })
+    /** Spiele ohne Hinweise, die nur in den Summen stecken. Die alte Bestzeit ist einzeln bekannt. */
+    fun unlisted(size: Int, d: GameDifficulty) = stat(size, d).run { gamesNoHints - Records.ranking(Records.clean(data.log, size, d.name), best).size }
 
     private fun finish(e: Engine) {
         val m = meta ?: return
         val timed = !settings.noTimer; val clean = e.usedHints == 0
-        var best = false
-        if (!m.custom && timed) stat {
-            best = clean && (it.best == null || e.time <= it.best)
-            it.copy(
-                games = it.games + 1, best = if (clean) minOf(it.best ?: Int.MAX_VALUE, e.time) else it.best,
-                gamesNoHints = it.gamesNoHints + if (clean) 1 else 0, timeNoHints = it.timeNoHints + if (clean) e.time else 0,
-            )
+        var result: Result? = null; var days = 0
+        if (!m.custom && timed) {
+            val before = playedDays(); val now = LocalDate.now()
+            result = Result(e.size, m.difficulty.name, e.time, e.usedHints, now.toString(), data.stats[statKey()]?.best)
+            stat {
+                it.copy(
+                    games = it.games + 1, best = if (clean) minOf(it.best ?: Int.MAX_VALUE, e.time) else it.best,
+                    gamesNoHints = it.gamesNoHints + if (clean) 1 else 0, timeNoHints = it.timeNoHints + if (clean) e.time else 0,
+                )
+            }
+            change { it.copy(log = it.log + result) }
+            if (now !in before) days = Records.dayStreak(playedDays(), now).current
         }
+        val rank = result?.takeIf { it.clean && unlisted(e.size, m.difficulty) <= 0 }?.let { r -> 1 + Records.ranking(Records.clean(data.log, e.size, m.difficulty.name), null).count { it.time < r.time } }
         change { d ->
             d.copy(games = d.games.filter { it.id != m.id }, dailies = if (m.daily == null) d.dailies else d.dailies + DailyResult(m.daily, e.time.takeIf { timed }, e.usedHints))
         }
-        win = Win(e.time.takeIf { timed }, e.usedHints, best)
+        win = Win(e.time.takeIf { timed }, e.usedHints, result, rank, days)
     }
 
     /** Sichert den laufenden Stand. */

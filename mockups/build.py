@@ -21,3 +21,9 @@ t = t.replace("<title>Neunerlei: Mockup</title>", "<title>Neunerlei 0.2: Mockup<
 i = t.rindex("</body>")
 t = t[:i] + "<style>" + (here / "neu-0.2.css").read_text() + "</style><script>" + (here / "tipp.js").read_text() + "</script><script>" + (here / "neu-0.2.js").read_text() + "</script>" + t[i:]
 (here / "index-0.2.html").write_text(t); print(len(t) // 1024, "KB")
+
+# Mockup für 0.3 (Rekorde): baut auf der Fassung für 0.2 auf
+t = t.replace("<title>Neunerlei 0.2: Mockup</title>", "<title>Neunerlei 0.3: Rekorde</title>")
+i = t.rindex("</body>")
+t = t[:i] + "<style>" + (here / "neu-0.3.css").read_text() + "</style><script>" + (here / "neu-0.3.js").read_text() + "</script>" + t[i:]
+(here / "index-0.3.html").write_text(t); print(len(t) // 1024, "KB")

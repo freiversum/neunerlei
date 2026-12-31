@@ -54,12 +54,11 @@
     <string name="best_new">Neue Bestzeit!</string>
     <string name="no_hints">Ohne Hinweise</string>
     <string name="show_board">Spielfeld anzeigen</string>
-    <string name="best">Beste Zeit</string>
-    <string name="total">Gesamt %1$s</string>
+    <string name="best">Bestzeit</string>
     <string name="average">Ø %1$s</string>
     <string name="reset_stats">Statistik zurücksetzen</string>
     <string name="reset_stats_t">Statistik zurücksetzen?</string>
-    <string name="reset_stats_q">Alle Bestzeiten und Zähler werden gelöscht.</string>
+    <string name="reset_stats_q">Alle Rekorde, Serien und Zähler werden gelöscht. Die Liste der Tagessudokus bleibt.</string>
     <string name="s_game">Spiel</string>
     <string name="s_autonotes">Notizen automatisch löschen</string>
     <string name="s_autonotes_d">Entfernt eine Notiz, wenn die Zahl in Zeile, Spalte oder Block gesetzt wird</string>
@@ -127,4 +126,35 @@
     <string name="freiversum_text">Unabhängige Projekte rund um Linux und FOSS</string>
     <string name="freiversum_url">https://freiversum.de/</string>
     <string name="opens_browser">öffnet im Browser</string>
+    <string name="latest_record">Neuester Rekord</string>
+    <string name="faster">%1$s schneller als zuvor</string>
+    <string name="first_time">Erste Zeit in dieser Stufe</string>
+    <string name="best_times">Bestzeiten</string>
+    <string name="no_game">Noch kein Spiel</string>
+    <string name="streaks">Serien und Höchstwerte</string>
+    <string name="starts_next">Beginnt mit dem nächsten Spiel</string>
+    <string name="day_streak">Tage in Folge gespielt</string>
+    <string name="clean_streak">Ohne Hinweis in Folge</string>
+    <string name="busiest">Meiste Sudokus an einem Tag</string>
+    <string name="overall">Insgesamt</string>
+    <string name="solved_n">gelöst</string>
+    <string name="play_time">Spielzeit</string>
+    <string name="without_hint">ohne Hinweis</string>
+    <string name="show_all">Alle %1$d anzeigen</string>
+    <string name="only_clean">Bestzeiten zählen nur ohne Hinweise.</string>
+    <string name="top_times">Deine besten Zeiten</string>
+    <string name="no_date">Vor Version 0.3</string>
+    <string name="older_games">Spiele vor Version 0.3 stecken nur in den Summen.</string>
+    <string name="history">Verlauf</string>
+    <string name="hint_one">Hinweis</string>
+    <string name="hints">Hinweise</string>
+    <string name="last_games">Letzte %1$d Spiele ohne Hinweis</string>
+    <string name="older">älter</string>
+    <string name="newer">neuer</string>
+    <string name="equal_best">Genauso schnell wie deine Bestzeit</string>
+    <string name="behind">%1$s hinter deiner Bestzeit</string>
+    <string name="rank_behind">Platz %1$d, %2$s hinter deiner Bestzeit</string>
+    <string name="days_row">%1$d Tage in Folge</string>
+    <plurals name="now_days"><item quantity="one">Aktuell %d Tag</item><item quantity="other">Aktuell %d Tage</item></plurals>
+    <plurals name="now_games"><item quantity="one">Aktuell %d Spiel</item><item quantity="other">Aktuell %d Spiele</item></plurals>
 </resources>

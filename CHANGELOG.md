@@ -6,8 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Statistics put your records first: the latest record on top, all four best times at a glance, each with its date.
+- Tap a best time to see your five fastest games and how your times have developed.
+- Streaks and highs: days played in a row, games without hints in a row, most sudokus in one day.
+- After a game, the app shows how much faster you were than before, or how far behind your best time.
 - Link to [freiversum](https://freiversum.de/en/) in the settings. It opens in your browser; the app itself still has no
   network access.
+
+### Changed
+
+- Best times and counters from earlier versions are kept. The app now also saves each solved game with its date, so the
+  list of fastest games, the history and most streaks start with this version.
+
+### Fixed
+
+- In landscape, the screen after a solved game had no room for the time and the lower button.
 
 ## [0.2.0] - 2026-12-31
 

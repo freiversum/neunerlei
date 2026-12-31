@@ -5,7 +5,7 @@
 - [x] Large text, tablets, labels for TalkBack
 - [x] Signing key created, signed release build tested on a Pixel 10
 - [x] Publish 0.1.0 on GitHub
-- [ ] Upload `docs/social-preview.png` as social preview (GitHub settings)
+- [x] Upload `docs/social-preview.png` as social preview (GitHub settings)
 - [ ] Play a whole game with TalkBack switched on
 - [ ] F-Droid: wait for the outcome of the discussion on AI-assisted apps (fdroid/admin issue 641), then decide
 
@@ -19,5 +19,11 @@
 - [x] Test the new features on the Pixel 10
 - [x] New screenshots, signed build, release notes
 - [x] Publish 0.2.0
+
+## 0.3.0 (mockup in `mockups/index-0.3.html`)
+
+- [x] Statistics with records: latest record, best times with date, streaks, top five and history per difficulty, distance to the best time on the win screen
+- [ ] Try the new statistics on the Pixel 10
+- [ ] New screenshots of statistics and win screen, store texts, release
 
 Later: calendar for the sudoku of the day, "Is everything right?", zoom for 16×16

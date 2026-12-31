@@ -3,6 +3,7 @@
 
 package de.linuxundich.neunerlei
 
+import de.linuxundich.neunerlei.core.Solved
 import android.content.Context
 import android.util.AtomicFile
 import kotlinx.serialization.Serializable
@@ -28,6 +29,10 @@ data class SavedGame(
 )
 
 @Serializable data class Stat(val games: Int = 0, val best: Int? = null, val totalTime: Int = 0, val hints: Int = 0, val gamesNoHints: Int = 0, val timeNoHints: Int = 0)
+/** Ein gelöstes Spiel, seit 0.3.0 einzeln gespeichert. Ältere Spiele stecken nur in den Summen von [Stat]. */
+@Serializable data class Result(
+    override val size: Int, override val difficulty: String, override val time: Int, override val hints: Int = 0, override val date: String, override val previous: Int? = null,
+) : Solved
 @Serializable data class DailyResult(val date: String, val time: Int?, val hints: Int)
 @Serializable data class PoolPuzzle(val size: Int, val difficulty: String, val level: List<Int>, val solution: List<Int>)
 
@@ -36,6 +41,9 @@ data class AppData(
     val settings: Settings = Settings(), val size: Int = 9, val difficulty: String = "Moderate",
     val games: List<SavedGame> = emptyList(), val stats: Map<String, Stat> = emptyMap(),
     val dailies: List<DailyResult> = emptyList(), val pool: List<PoolPuzzle> = emptyList(),
+    val log: List<Result> = emptyList(),
+    /** Statistik wurde zurückgesetzt: ältere Tagessudokus zählen nicht mehr für Serien. */
+    val statsReset: Boolean = false,
 )
 
 /** Alles in einer JSON-Datei, atomar geschrieben. */

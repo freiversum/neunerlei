@@ -56,11 +56,10 @@
     <string name="no_hints">No hints</string>
     <string name="show_board">Show board</string>
     <string name="best">Best time</string>
-    <string name="total">Total %1$s</string>
     <string name="average">Ø %1$s</string>
     <string name="reset_stats">Reset statistics</string>
     <string name="reset_stats_t">Reset statistics?</string>
-    <string name="reset_stats_q">All best times and counters will be deleted.</string>
+    <string name="reset_stats_q">All records, streaks and counters will be deleted. The list of daily sudokus stays.</string>
     <string name="s_game">Game</string>
     <string name="s_autonotes">Delete notes automatically</string>
     <string name="s_autonotes_d">Removes a note when the number is entered in the same row, column or block</string>
@@ -128,4 +127,35 @@
     <string name="freiversum_text">Independent projects around Linux and FOSS</string>
     <string name="freiversum_url">https://freiversum.de/en/</string>
     <string name="opens_browser">opens in the browser</string>
+    <string name="latest_record">Latest record</string>
+    <string name="faster">%1$s faster than before</string>
+    <string name="first_time">First time at this level</string>
+    <string name="best_times">Best times</string>
+    <string name="no_game">No game yet</string>
+    <string name="streaks">Streaks and highs</string>
+    <string name="starts_next">Starts with your next game</string>
+    <string name="day_streak">Days played in a row</string>
+    <string name="clean_streak">Without hints in a row</string>
+    <string name="busiest">Most sudokus in one day</string>
+    <string name="overall">Overall</string>
+    <string name="solved_n">solved</string>
+    <string name="play_time">time played</string>
+    <string name="without_hint">without hints</string>
+    <string name="show_all">Show all %1$d</string>
+    <string name="only_clean">Best times only count without hints.</string>
+    <string name="top_times">Your best times</string>
+    <string name="no_date">Before version 0.3</string>
+    <string name="older_games">Games from before version 0.3 are only part of the totals.</string>
+    <string name="history">History</string>
+    <string name="hint_one">hint</string>
+    <string name="hints">hints</string>
+    <string name="last_games">Last %1$d games without hints</string>
+    <string name="older">older</string>
+    <string name="newer">newer</string>
+    <string name="equal_best">Exactly as fast as your best time</string>
+    <string name="behind">%1$s behind your best time</string>
+    <string name="rank_behind">Number %1$d, %2$s behind your best time</string>
+    <string name="days_row">%1$d days in a row</string>
+    <plurals name="now_days"><item quantity="one">Now %d day</item><item quantity="other">Now %d days</item></plurals>
+    <plurals name="now_games"><item quantity="one">Now %d game</item><item quantity="other">Now %d games</item></plurals>
 </resources>

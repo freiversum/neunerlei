@@ -8,6 +8,8 @@ package de.linuxundich.neunerlei.ui
 import android.content.Intent
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -192,7 +194,7 @@ private fun Key(text: String, locked: Boolean, complete: Boolean, notes: Boolean
 }
 
 /** dp-Wert als Schriftgröße, unabhängig von der Schriftvergrößerung (Tasten sind schon groß). */
-@Composable private fun Float.nonScaled() = with(androidx.compose.ui.platform.LocalDensity.current) { dp.toSp() }
+@Composable internal fun Float.nonScaled() = with(androidx.compose.ui.platform.LocalDensity.current) { dp.toSp() }
 
 @Composable
 fun Tool(icon: ImageVector, label: String, enabled: Boolean = true, wide: Boolean = false, checked: Boolean? = null, onClick: () -> Unit) {
@@ -283,24 +285,57 @@ private fun WinScreen(m: AppModel) {
         val grow = remember { Animatable(0f) }
         LaunchedEffect(Unit) { delay(450); grow.animateTo(1f, motion.slowSpatialSpec()) }
         Surface(Modifier.fillMaxSize(), color = s.primary, contentColor = s.onPrimary) {
-            Column(Modifier.safeDrawingPadding().padding(24.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-                BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 24.dp), Alignment.Center) {
-                    Text(stringResource(R.string.win), fontFamily = Fonts.display, fontSize = (maxWidth.value / 9.2f).coerceAtMost(56f).nonScaled(), maxLines = 1, softWrap = false)
+            // Im Querformat stehen Zeit und Knöpfe nebeneinander
+            BoxWithConstraints(Modifier.safeDrawingPadding().padding(24.dp)) {
+                val wide = maxWidth > maxHeight
+                val title = @Composable {
+                    BoxWithConstraints(Modifier.fillMaxWidth(), Alignment.Center) {
+                        Text(stringResource(if (w.best) R.string.best_new else R.string.win), fontFamily = Fonts.display, fontSize = (maxWidth.value / 9.2f).coerceAtMost(56f).nonScaled(), maxLines = 1, softWrap = false)
+                    }
                 }
-                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
-                    Column(Modifier.size(minOf(maxWidth, maxHeight, 312.dp)).graphicsLayer { scaleX = .4f + .6f * grow.value; scaleY = scaleX; rotationZ = -90f * (1 - grow.value) }
-                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(s.primaryContainer), Arrangement.Center, Alignment.CenterHorizontally) {
-                        CompositionLocalProvider(LocalContentColor provides s.onPrimaryContainer) {
-                            if (w.time != null) { Text(stringResource(R.string.time), fontFamily = Fonts.medium, fontSize = 17.sp); Text(clock(w.time), fontFamily = Fonts.big, fontSize = if (w.time >= 3600) 56.sp else 72.sp, lineHeight = 76.sp) }
-                            Text(if (w.hints > 0) pluralStringResource(R.plurals.n_hints, w.hints, w.hints) else stringResource(if (w.best) R.string.best_new else R.string.no_hints), fontFamily = Fonts.medium, fontSize = 17.sp, textAlign = TextAlign.Center)
+                val badge = @Composable { modifier: Modifier ->
+                    BoxWithConstraints(modifier, Alignment.Center) {
+                        Column(Modifier.size(minOf(maxWidth, maxHeight, 312.dp)).graphicsLayer { scaleX = .4f + .6f * grow.value; scaleY = scaleX; rotationZ = -90f * (1 - grow.value) }
+                            .clip(MaterialShapes.Cookie9Sided.toShape()).background(s.primaryContainer), Arrangement.Center, Alignment.CenterHorizontally) {
+                            CompositionLocalProvider(LocalContentColor provides s.onPrimaryContainer) {
+                                if (w.time != null) { Text(w.result?.takeIf { it.record }?.let { sizeName(it.size) + ", " + difficultyName(GameDifficulty.valueOf(it.difficulty)) } ?: stringResource(R.string.time), fontFamily = Fonts.medium, fontSize = 17.sp); Text(clock(w.time), fontFamily = Fonts.big, fontSize = if (w.time >= 3600) 56.sp else 72.sp, lineHeight = 76.sp) }
+                                Text(if (w.hints > 0) pluralStringResource(R.plurals.n_hints, w.hints, w.hints) else stringResource(R.string.no_hints), fontFamily = Fonts.medium, fontSize = 17.sp, textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }
-                Button({ m.win = null; m.go(Screen.Home) }, ButtonDefaults.shapes(), Modifier.fillMaxWidth().height(72.dp), colors = ButtonDefaults.buttonColors(s.primaryContainer, s.onPrimaryContainer)) { Text(stringResource(R.string.new_game), fontSize = 20.sp, fontFamily = Fonts.strong) }
-                TextButton({ m.win = null }, ButtonDefaults.shapes(), Modifier.fillMaxWidth().height(48.dp), colors = ButtonDefaults.textButtonColors(contentColor = s.onPrimary)) { Text(stringResource(R.string.show_board)) }
+                val rest = @Composable {
+                    val lines = winLines(w)
+                    if (lines.isNotEmpty()) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        for (line in lines) Text(line, fontFamily = Fonts.medium, fontSize = 18.sp, lineHeight = 26.sp, textAlign = TextAlign.Center)
+                    }
+                    Button({ m.win = null; m.go(Screen.Home) }, ButtonDefaults.shapes(), Modifier.fillMaxWidth().height(72.dp), colors = ButtonDefaults.buttonColors(s.primaryContainer, s.onPrimaryContainer)) { Text(stringResource(R.string.new_game), fontSize = 20.sp, fontFamily = Fonts.strong) }
+                    TextButton({ m.win = null }, ButtonDefaults.shapes(), Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = s.onPrimary)) { Text(stringResource(R.string.show_board)) }
+                }
+                if (wide) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(32.dp), Alignment.CenterVertically) {
+                    badge(Modifier.weight(.8f).fillMaxHeight())
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) { title(); rest() }
+                } else Column(Modifier.fillMaxSize().padding(top = 24.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) { title(); badge(Modifier.weight(1f).fillMaxWidth()); rest() }
             }
         }
     }
+}
+
+/** Vergleich mit der Bestzeit und Tage in Folge. */
+@Composable
+private fun winLines(w: Win): List<String> {
+    val r = w.result ?: return emptyList(); val old = r.previous
+    return listOfNotNull(
+        when {
+            !r.clean -> null
+            old == null -> stringResource(R.string.first_time)
+            r.record -> stringResource(R.string.faster, span(old - r.time))
+            r.time == old -> stringResource(R.string.equal_best)
+            w.rank != null -> stringResource(R.string.rank_behind, w.rank, span(r.time - old))
+            else -> stringResource(R.string.behind, span(r.time - old))
+        },
+        if (w.days > 1) stringResource(R.string.days_row, w.days) else null,
+    )
 }
 
 @Composable

@@ -44,7 +44,7 @@ import java.time.format.FormatStyle
 
 /** Gemeinsames Gerüst der drei Hauptseiten: scrollt, gleiche Ränder, höchstens 640 dp breit. */
 @Composable
-private fun Page(title: String, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
+internal fun Page(title: String, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
     Column(Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
         .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp)) {
         Text(title, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.displayMedium.copy(fontSize = 44.sp, lineHeight = 52.sp, letterSpacing = (-.8).sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -63,7 +63,7 @@ fun <T> Choice(items: List<Pair<T, String>>, value: T, onChange: (T) -> Unit) = 
     }
 }
 
-private val sizes = GameType.playable.map { it.size to "${it.size}×${it.size}" }
+internal val sizes = GameType.playable.map { it.size to "${it.size}×${it.size}" }
 
 @Composable
 private fun Line(title: String, sub: String, onClick: () -> Unit, lead: (@Composable () -> Unit)? = null, trail: (@Composable () -> Unit)? = null) = Surface(onClick, Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -145,53 +145,6 @@ private fun MiniBoard(g: SavedGame, modifier: Modifier) {
 }
 
 @Composable
-fun StatsScreen(m: AppModel) = Page(stringResource(R.string.stats)) {
-    val s = MaterialTheme.colorScheme
-    var size by rememberSaveableSize(m.data.size); var ask by remember { mutableStateOf(false) }
-    Choice(sizes, size) { size = it }
-    for (d in GameDifficulty.playable) {
-        val t = m.data.stats["$size/${d.name}"] ?: Stat()
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = s.surfaceContainer) {
-            Row(Modifier.padding(20.dp), Arrangement.SpaceBetween, Alignment.Bottom) {
-                Column {
-                    Text(difficultyName(d), style = MaterialTheme.typography.titleMedium)
-                    Text(t.best?.let(::clock) ?: "–", fontFamily = Fonts.big, fontSize = 36.sp, lineHeight = 44.sp)
-                    Text(stringResource(R.string.best), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
-                }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (line in listOf(pluralStringResource(R.plurals.n_games, t.games, t.games), pluralStringResource(R.plurals.n_hints, t.hints, t.hints),
-                        stringResource(R.string.average, if (t.gamesNoHints > 0) clock(t.timeNoHints / t.gamesNoHints) else "–"), stringResource(R.string.total, clock(t.totalTime))))
-                        Text(line, style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
-                }
-            }
-        }
-    }
-    if (m.data.dailies.isNotEmpty()) {
-        val done = m.data.dailies; val hints = done.sumOf { it.hints }
-        Head(R.string.daily)
-        Text(pluralStringResource(R.plurals.n_games, done.size, done.size) + ", " + pluralStringResource(R.plurals.n_hints, hints, hints) + ", " + stringResource(R.string.total, clock(done.sumOf { it.time ?: 0 })),
-            Modifier.padding(start = 4.dp), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
-        Group {
-            done.asReversed().forEach { d ->
-                Surface(shape = RoundedCornerShape(6.dp), color = s.surfaceContainer) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 20.dp, vertical = 10.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(LocalDate.parse(d.date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)), fontFamily = Fonts.medium, fontSize = 16.sp)
-                            Text(if (d.hints > 0) pluralStringResource(R.plurals.n_hints, d.hints, d.hints) else stringResource(R.string.no_hints), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
-                        }
-                        Text(d.time?.let(::clock) ?: "–", fontFamily = Fonts.clock, fontSize = 20.sp)
-                    }
-                }
-            }
-        }
-    }
-    FilledTonalButton({ ask = true }, ButtonDefaults.shapes(), Modifier.align(Alignment.CenterHorizontally).height(48.dp), enabled = m.data.stats.isNotEmpty()) { Text(stringResource(R.string.reset_stats)) }
-    if (ask) Ask(R.string.reset_stats_t, R.string.reset_stats_q, R.string.reset, { ask = false }, m::resetStats)
-}
-
-@Composable private fun rememberSaveableSize(initial: Int) = androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(initial) }
-
-@Composable
 fun SettingsScreen(m: AppModel) = Page(stringResource(R.string.settings)) {
     val s = m.settings; val context = LocalContext.current
     var info by remember { mutableStateOf<Int?>(null) }
@@ -228,8 +181,8 @@ fun SettingsScreen(m: AppModel) = Page(stringResource(R.string.settings)) {
 
 private fun buildHelp(t: CharSequence) = AnnotatedString.fromHtml(android.text.Html.toHtml(android.text.SpannedString(t), android.text.Html.TO_HTML_PARAGRAPH_LINES_CONSECUTIVE))
 
-@Composable private fun Head(text: Int) = Text(stringResource(text), Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
-@Composable private fun Group(content: @Composable ColumnScope.() -> Unit) = Column(Modifier.clip(RoundedCornerShape(24.dp)), Arrangement.spacedBy(3.dp), content = content)
+@Composable internal fun Head(text: Int) = Text(stringResource(text), Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
+@Composable internal fun Group(content: @Composable ColumnScope.() -> Unit) = Column(Modifier.clip(RoundedCornerShape(24.dp)), Arrangement.spacedBy(3.dp), content = content)
 
 @Composable
 private fun Toggle(title: Int, sub: Int?, value: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) = Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
