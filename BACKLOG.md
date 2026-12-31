@@ -27,4 +27,8 @@
 - [x] New screenshots, store texts, signed build, release notes; update from 0.2.0 tested on the Pixel 10
 - [x] Publish 0.3.0
 
+## 0.3.1 (released)
+
+- [x] TalkBack: headings, best time of a level read as one item
+
 Later: calendar for the sudoku of the day, "Is everything right?", zoom for 16×16

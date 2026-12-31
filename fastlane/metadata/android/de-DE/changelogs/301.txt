@@ -1,0 +1,1 @@
+TalkBack: Titel sind als Überschriften markiert, damit du von Abschnitt zu Abschnitt springen kannst, und die Bestzeit einer Stufe wird am Stück vorgelesen.
