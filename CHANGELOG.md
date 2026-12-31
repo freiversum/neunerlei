@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
 ### Added
 
 - Statistics put your records first: the latest record on top, all four best times at a glance, each with its date.
@@ -21,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - In landscape, the screen after a solved game had no room for the time and the lower button.
+- With very large text, the lower button on that screen was cut off.
 
 ## [0.2.0] - 2026-12-31
 
@@ -54,6 +57,7 @@ First release.
 - Conflicts are also marked after undo and redo
 - With *Input errors* off, a full but wrong board stays unmarked; the line below the board says so instead
 
-[Unreleased]: https://github.com/freiversum/neunerlei/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/freiversum/neunerlei/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/freiversum/neunerlei/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/freiversum/neunerlei/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/freiversum/neunerlei/releases/tag/v0.1.0

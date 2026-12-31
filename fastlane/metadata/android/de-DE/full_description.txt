@@ -8,7 +8,8 @@ Es spielt sich wie Privacy Friendly Sudoku, die Oberfläche ist komplett neu in 
 - 6×6, 9×9, 12×12 und 16×16 in je vier Stufen, auf dem Handy erzeugt
 - Sudoku des Tages
 - Eigene Sudokus eingeben oder Rätsel per Link importieren und teilen
-- Mehrere Spielstände, Statistik für jede Größe und Stufe
+- Mehrere Spielstände
+- Deine Rekorde: Bestzeiten für jede Größe und Stufe, schnellste Spiele, Serien
 - Farben passend zum Hintergrundbild, hell und dunkel, sechs Symbolsätze
 - Für Handys und Tablets, Deutsch und Englisch
 

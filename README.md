@@ -18,11 +18,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/game.webp" alt="A 9×9 game with a selected cell and pencil notes" width="19%">
-  <img src="docs/screenshots/hint.webp" alt="A hint in two steps: the 6 must go in one of the coloured cells" width="19%">
-  <img src="docs/screenshots/digit-first.webp" alt="Number first: the 5 is locked and fills every cell you tap" width="19%">
-  <img src="docs/screenshots/home.webp" alt="Start screen with a saved game, the sudoku of the day and size and difficulty" width="19%">
-  <img src="docs/screenshots/win.webp" alt="The screen after solving a puzzle, with the time" width="19%">
+  <img src="docs/screenshots/game.webp" alt="A 9×9 game with a selected cell and pencil notes" width="16%">
+  <img src="docs/screenshots/hint.webp" alt="A hint in two steps: the 6 must go in one of the coloured cells" width="16%">
+  <img src="docs/screenshots/digit-first.webp" alt="Number first: the 5 is locked and fills every cell you tap" width="16%">
+  <img src="docs/screenshots/home.webp" alt="Start screen with a saved game, the sudoku of the day and size and difficulty" width="16%">
+  <img src="docs/screenshots/win.webp" alt="The screen after solving a puzzle, with the new best time and how much faster it was" width="16%">
+  <img src="docs/screenshots/stats.webp" alt="Statistics with the latest record and the best times of all four levels" width="16%">
 </p>
 
 ## What it does
@@ -33,7 +34,8 @@
 - **Your own sudoku.** Type one in from a newspaper, or import and share puzzles as a link.
 - **Help when you want it.** Hints show the next cell and explain why. Highlighting, conflict marks and the timer can be
   turned off.
-- **As many saved games as you like**, plus statistics for every size and level.
+- **As many saved games as you like.**
+- **Your records.** Best times for every size and level, your five fastest games, how your times develop, and streaks.
 - **Your colours.** The app takes its colours from your wallpaper, in light and dark. Six sets of symbols, from digits to Greek letters.
 
 ## At a glance

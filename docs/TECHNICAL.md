@@ -23,7 +23,7 @@ Needs a JDK 17 or newer and the Android SDK 37.
   every state. It also covers the generator, the sudoku of the day and links.
 - `mockups/test/run.sh <clone of SecUSo/privacy-friendly-sudoku>` creates that comparison from scratch.
 - `ANDROID_SERIAL=… python3 tools/geraetetest.py <picture folder>` plays a whole game by touch in the debug app.
-  `hinweise.py` checks explained hints, notes and the saved undo history, `konflikte.py` checks the conflict marks, `rekorde.py` checks records and streaks (emulator only, replaces the app's data), `ansichten.py` photographs all sizes and pages. The device must be unlocked
+  `hinweise.py` checks explained hints, notes and the saved undo history, `konflikte.py` checks the conflict marks, `rekorde.py` checks records and streaks (emulator or test build only, replaces the app's data), `ansichten.py` photographs all sizes and pages. The device must be unlocked
   and set to German. **These scripts start and finish games in the debug app.**
   Build with `-PdebugSuffix=.test` and set `PKG=de.linuxundich.neunerlei.test` to keep them away from your own games.
 

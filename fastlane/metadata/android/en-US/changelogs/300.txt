@@ -1,0 +1,5 @@
+- Statistics put your records first, each with its date
+- Tap a best time to see your five fastest games and how your times develop
+- Streaks: days in a row and games without hints
+- After a game you see how far you are from your best time
+- The screen after a game now fits in landscape

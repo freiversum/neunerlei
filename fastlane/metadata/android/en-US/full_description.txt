@@ -8,7 +8,8 @@ It plays like Privacy Friendly Sudoku, with an interface drawn from scratch in M
 - 6×6, 9×9, 12×12 and 16×16, each in four levels, generated on your phone
 - Sudoku of the day
 - Enter your own sudoku, or import and share puzzles as a link
-- Several saved games, statistics for every size and level
+- Several saved games
+- Your records: best times for every size and level, fastest games, streaks
 - Colours from your wallpaper, light and dark, six sets of symbols
 - Phones and tablets, English and German
 

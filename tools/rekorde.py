@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Christoph Langner
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Prüft Rekorde, Serien und Siegbild der Debug-App im Emulator. ERSETZT die Daten der App.
+"""Prüft Rekorde, Serien und Siegbild im Emulator oder in der Testfassung (PKG=….test). ERSETZT die Daten der App.
 Aufruf: ANDROID_SERIAL=emulator-… python3 tools/rekorde.py [Ordner] [update|voll|bilder] [Light|Dark]"""
 from geraet import *
 from datetime import date, timedelta
-assert os.environ["ANDROID_SERIAL"].startswith("emulator-"), "nur im Emulator, das Skript überschreibt die Spielstände"
+assert os.environ["ANDROID_SERIAL"].startswith("emulator-") or PKG.endswith(".test"), "nur im Emulator oder mit der Testfassung, das Skript überschreibt die Spielstände"
 PART = sys.argv[2] if len(sys.argv) > 2 else "update"; THEME = sys.argv[3] if len(sys.argv) > 3 else "Light"
 today = date.today(); ago = lambda n: str(today - timedelta(n))
 z = lambda s: [int(c) for c in s]
@@ -49,4 +49,4 @@ else:                    # nur Bilder mit vielen Spielen
     s = dict(stats, **{"9/Hard": st(9, 1012, 1, 8, 1240)}); put(dict(base, stats=s, log=log)); start()
     u = page(); shot("statistik"); bottom(); shot("statistik-unten"); sh("input swipe 540 500 540 2100 100; input swipe 540 500 540 2100 100; sleep .8")
     tap(ui()["Schwer"]); time.sleep(.8); shot("stufe"); bottom(); shot("stufe-unten")
-check("kein Absturz", "FATAL" not in sh("logcat -d -b crash -t 50"))
+check("kein Absturz", f"Process: {PKG}," not in sh("logcat -d -b crash"))

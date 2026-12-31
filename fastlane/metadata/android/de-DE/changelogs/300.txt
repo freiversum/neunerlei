@@ -1,0 +1,5 @@
+- Die Statistik stellt deine Rekorde nach vorn, jeweils mit Datum
+- Bestzeit antippen: deine fünf schnellsten Spiele und der Verlauf
+- Serien: Tage in Folge und Spiele ohne Hinweis
+- Nach dem Spiel siehst du den Abstand zur Bestzeit
+- Das Bild nach dem Spiel passt jetzt auch ins Querformat
