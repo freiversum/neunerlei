@@ -29,6 +29,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,7 +49,7 @@ import java.time.format.FormatStyle
 internal fun Page(title: String, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
     Column(Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
         .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp)) {
-        Text(title, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.displayMedium.copy(fontSize = 44.sp, lineHeight = 52.sp, letterSpacing = (-.8).sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, Modifier.semantics { heading() }.padding(start = 4.dp), style = MaterialTheme.typography.displayMedium.copy(fontSize = 44.sp, lineHeight = 52.sp, letterSpacing = (-.8).sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         content()
     }
 }
@@ -181,7 +183,7 @@ fun SettingsScreen(m: AppModel) = Page(stringResource(R.string.settings)) {
 
 private fun buildHelp(t: CharSequence) = AnnotatedString.fromHtml(android.text.Html.toHtml(android.text.SpannedString(t), android.text.Html.TO_HTML_PARAGRAPH_LINES_CONSECUTIVE))
 
-@Composable internal fun Head(text: Int) = Text(stringResource(text), Modifier.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
+@Composable internal fun Head(text: Int) = Text(stringResource(text), Modifier.semantics { heading() }.padding(start = 4.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
 @Composable internal fun Group(content: @Composable ColumnScope.() -> Unit) = Column(Modifier.clip(RoundedCornerShape(24.dp)), Arrangement.spacedBy(3.dp), content = content)
 
 @Composable

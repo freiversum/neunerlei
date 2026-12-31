@@ -6,7 +6,7 @@
 - [x] Signing key created, signed release build tested on a Pixel 10
 - [x] Publish 0.1.0 on GitHub
 - [x] Upload `docs/social-preview.png` as social preview (GitHub settings)
-- [ ] Play a whole game with TalkBack switched on
+- [ ] Play a whole game with TalkBack switched on; listen whether times such as 18:44 are read as a time of day
 - [ ] F-Droid: wait for the outcome of the discussion on AI-assisted apps (fdroid/admin issue 641), then decide
 
 ## 0.2.0 (released; mockup in `mockups/index-0.2.html`)

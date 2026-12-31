@@ -72,7 +72,7 @@ private fun RecordCard(title: String, time: Int, lines: List<String>, onClick: (
         }
     }
     if (onClick != null) Surface(onClick, Modifier.fillMaxWidth(), shape = shape, color = s.primary, contentColor = s.onPrimary, content = content)
-    else Surface(Modifier.fillMaxWidth(), shape = shape, color = s.primary, contentColor = s.onPrimary, content = content)
+    else Surface(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, shape = shape, color = s.primary, contentColor = s.onPrimary, content = content)
 }
 
 @Composable
